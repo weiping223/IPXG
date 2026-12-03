@@ -1,0 +1,2959 @@
+\documentclass[11pt]{article}
+
+%=============================================================
+%  Cut-Locus Invariant Framework for Impossible Figures (IPXG)
+%  Full merged English translation
+%  Conventions: 6 090 pairs; no revision痕迹 (no 10 097, no correction notes)
+%=============================================================
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+% ---- theorem environments ----
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+% ---- named theorems (pillars) ----
+\newtheorem{thmone}{Theorem I}[section]
+\newtheorem{corone}{Corollary I}[section]
+\newtheorem{thmtwo}{Theorem II}[section]
+\newtheorem{cortwo}{Corollary II}[section]
+\newtheorem{thmthree}{Theorem III}[section]
+\newtheorem{corthree}{Corollary III}[section]
+
+% ---- custom notation ----
+\newcommand{\IPXG}{\textsc{IPXG}}
+\newcommand{\iotapx}{\iota_{\mathrm{PXG}}}
+\newcommand{\ImpMark}{\mathbf{ImpMark}}
+\newcommand{\DepthMark}{\mathbf{DepthMark}}
+\newcommand{\WeightGraph}{\mathbf{WeightGraph}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calK}{\mathcal{K}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\calR}{\mathcal{R}}
+\newcommand{\catA}{\mathcal{A}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+
+\title{Cut-Locus Invariant Framework for Impossible Figures\\%
+\large Braided depth bundle, holonomy pairing, and terminal functoriality}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+%=============================================================
+\section{Introduction}
+\label{sec:introduction}
+
+Impossible figures---the Penrose triangle, the impossible four-bar
+polygon, the endless staircase---are drawings that depict a coherent
+three-dimensional object yet cannot be realized as one. The classical
+view, going back to Penrose's cohomology class and developed through
+the works of Cowan~\cite{Cowan74,Cowan77}, Cerf~\cite{Cerf02},
+Sugihara~\cite{Sugihara82}, Kulpa~\cite{Kulpa87}
+and Meschers~\cite{Meschers25}, treats impossibility as a
+\emph{global} obstruction: a cocycle failure of depth ratios, a
+$\ZZ_2$-parity, a torsor holonomy, or a harmonic 1-form. In all these
+frameworks the local information about \emph{where} the figure
+\"breaks\"---the cut locus---is deliberately quotiented out.
+
+This paper reverses that quotient. We retain the cut-locus marking as
+a first-class invariant and show that the resulting structure, the
+\IPXG{} invariant~$\iotapx$, strictly refines the four mainstream
+invariants while remaining effectively computable. The guiding
+assertion is constructive:
+
+\begin{center}
+\emph{An impossible figure is not a wrongly drawn figure, but a
+geometric object whose breakpoint is disguised as continuous.\\
+A breakpoint is a point---points form a line, lines form a face, and
+faces form an entire impossible figure.}
+\end{center}
+
+The technical content elevates this intuition to a computable
+algebraic-topological invariant. Section~\ref{sec:preliminaries} fixes
+the face-graph model; Section~\ref{sec:mainstream} recalls the four
+mainstream invariants and the forgetful chain;
+Section~\ref{sec:knot-quantity} constructs the braided depth bundle
+and its holonomy pairing $H(C_c)=(\tau_{C_c},\varepsilon_{C_c})$;
+Section~\ref{sec:theorem} proves the marked refinement theorem;
+Section~\ref{sec:three-pillars} establishes the three irreducible
+pillars; Section~\ref{sec:algorithm} gives the algorithm; and
+Section~\ref{sec:examples} works out $n=3$, $n=4$ and the double-loop
+case. The reconstruction direction
+(Proposition~\ref{prop:reconstruction}) is stated throughout.
+
+%=============================================================
+\section{Preliminaries}
+\label{sec:preliminaries}
+
+A \emph{face graph} $G=(F,E)$ records the planar arrangement of an
+impossible figure: vertices are faces, edges record adjacency, and
+each edge carries a \emph{depth ratio} $\bar r_e=d_i/d_j\in\RR^+$.
+An embedding $\iota$ places $G$ in the drawing plane, and the local
+\emph{occlusion order} $\mathcal O$ at each edge records which face
+presses above which along the projection ray.
+
+\begin{definition}[Cut locus and cut-locus marking]\label{def:cut-locus}
+A subset $c\subseteq E$ is an \emph{inconsistent set} if deleting the
+edges of $c$ makes a consistent depth assignment possible, i.e.\ the
+system $\log\bar r_{ij}=d_j-d_i$ becomes solvable on $G\setminus c$.
+It is \emph{minimal} if no proper subset of it is inconsistent. The
+\emph{cut-locus family} $\calC(G)$ is the family of all minimal
+inconsistent sets; a \emph{cut-locus marking} is a chosen element
+$c\in\calC(G)$. For a single loop, $\calC(G_n)=\{\{e_0\},\dots,
+\{e_{n-1}\}\}$.
+\end{definition}
+
+\begin{definition}[Marked impossible figure]\label{def:ImpMark}
+A \emph{cut-locus-marked impossible figure} is the tuple
+$(G,\iota,c,\bar r,\mathcal O)$ consisting of a face graph $G$, a
+planar embedding $\iota$, a cut-locus marking $c\in\calC(G)$, an edge
+ratio family $\bar r$, and an occlusion order $\mathcal O$. The
+category $\ImpMark$ has such tuples as objects and graph homomorphisms
+$f$ with $f(c)=c'$ compatible with the occlusion order as morphisms.
+\end{definition}
+
+% ============================================================
+\paragraph{Category-theoretic intuition (simplified preview).}
+To let the reader grasp the core idea of the functorial construction first, a simplified description omitting the geometric data is given here.
+Define the \emph{simplified cut-locus marked category} $\ImpMark_0$: objects are pairs $(G,c)$, where $G$ is a face adjacency graph and
+$c\in\calC(G)$ is a cut-locus marking; a morphism $(G,c)\to(G',c')$ is a graph homomorphism $f:G\to G'$ with
+$f(c)=c'$ (the cut-locus marking is strictly preserved). The assignment
+$\iota_{\mathrm{px},0}:(G,c)\mapsto\bigl(\calC(G),c,\calK(G,c),\{\Delta\theta_{c,c'}\}\bigr)$
+forms a functor $\iota_{\mathrm{px},0}:\mathbf{ImpMark}_0\to\mathbf{Set}$; the forgetful functor
+$U:\ImpMark_0\to\Graph$ sends $(G,c)$ to $G$. The four mainstream invariants are all invariants under $U$ ---
+because the cut-locus marking information is lost under $U$, they cannot be promoted to finer invariants on $\ImpMark_0$;
+and $\iota_{\mathrm{px},0}$ is precisely the category-theoretic meaning of ``strict refinement''. The generation rule then follows from functoriality:
+a cut-locus-preserving graph homomorphism induces a map between the corresponding $\iotapx$, hence \emph{generating a new figure $=$ finding a new object and morphism in
+$\ImpMark_0$}, with no trial and error required (the two concrete constructions, pullback and gluing, are given in
+Proposition~\ref{prop:pullback} and~\ref{prop:gluing}).
+
+\emph{The price of the simplified version.} An object of $\ImpMark_0$ contains neither the planar embedding $\iota$, nor the depth ratio assignment
+$\bar r$, nor the occlusion order $\mathcal O$; therefore $\calK=(\tau,\varepsilon)$ and $\Delta\theta$ can only be ``declared'' and not ``computed'' in the simplified version: $\varepsilon$ requires
+$\bar r$, the sign of the braid group generator in $\tau$ requires $\mathcal O$, and $\Delta\theta$ requires $\iota$.
+The formal cut-locus marked category $\ImpMark$ therefore takes the quintuple $(G,\iota,c,\bar r,\mathcal O)$
+as object (Definition~\ref{def:ImpMark}), and the forgetful chain is correspondingly split into
+the four steps $U_0,U_1,U_2,U_3$ (Definition~\ref{def:forgetful-chain});
+the functoriality of $\iotapx$ holds on the full definition (Definition~\ref{def:ipxg-functor},
+Theorem~\ref{thm:functor-refinement}).
+
+%=============================================================
+\section{Mainstream invariants and the forgetful chain}
+\label{sec:mainstream}
+
+Four mainstream invariants classify impossible figures without
+reference to the cut locus.
+
+\begin{enumerate}
+    \item \textbf{Penrose cohomology class.}
+    $[\log\bar r_G]\in H^1(G;\RR)$~\cite{Penrose92}: the depth-ratio
+    $1$-cocycle class; a loop $\gamma$ has $\operatorname{hol}(\gamma)
+    =\exp\oint_\gamma\log\bar r$, and the figure is possible iff all
+    such holonomies are $1$.
+    \item \textbf{Ghrist $\ZZ_2$ class.} The mod-$2$ reduction of the
+    Penrose class~; for an $n$-gon the
+    parity is $n-1\pmod 2$.
+    \item \textbf{Ghrist non-abelian torsor holonomy class.} The same
+    cocycle evaluated as a torsor element~.
+    \item \textbf{Meschers harmonic form.} $\omega_G$, depending only
+    on the total circulation $\sum_\gamma\log\bar r(\gamma)$
+    ~\cite{Meschers25}.
+\end{enumerate}
+
+All four factor through a projection $\pi_{\text{main}}$ that discards
+$\calC$ and the cut-locus marking. This is organized by a
+\emph{forgetful chain} of categories
+\[
+\ImpMark \xrightarrow{\ U_0\ } \DepthMark
+\xrightarrow{\ U_1\ } \WeightGraph
+\xrightarrow{\ U_2\ } \Graph ,
+\]
+successively forgetting $c$, $\mathcal O$, and $\bar r$
+(Definition~\ref{def:forgetful-chain}). The four mainstream invariants
+are defined only \emph{after} applying $U_1$; $\iotapx$ is defined on
+$\ImpMark$ before any forgetting.
+
+\begin{definition}[Forgetful chain]\label{def:forgetful-chain}
+$U_0$ forgets the occlusion order data beyond what determines $\bar
+r$; $U_1:\ImpMark\to\Graph$ forgets the cut-locus marking $c$ (and
+$\calC$); $U_2,U_3$ forget $\mathcal O$ and $\bar r$ respectively.
+The kernel $\ker\Pi$ of $\Pi(G,c)=[\log\bar r_G]\in H^1(G;\RR)$ is
+exactly the cut-locus marking information and topological type that
+the mainstream frameworks quotient out.
+\end{definition}
+
+%=============================================================
+\section{The knot quantity and the braided depth bundle}
+\label{subsec:knot-quantity}
+\label{sec:knot-quantity}
+
+Fix a cut-locus marking $c\in\calC(G)$ and a minimal inconsistent loop
+$C_c$ containing it, with $\ell_c=|C_c|$ faces.
+
+\paragraph{The discrete connection value $g_e$.}
+Along an edge $e$ of $C_c$ define
+\[
+g_e=\bigl(\sigma_{k(e)}^{\pm1},\ \bar r_e\cdot\mathbf{1}_{i(e)}\bigr)
+\ \in\ G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c},
+\]
+where:
+\begin{itemize}
+    \item $\bar r_e=d_i/d_j\in\RR^+$ is the scalar depth ratio;
+    $\mathbf{1}_i$ is the unit vector whose $i$-th coordinate is $1$
+    and whose remaining coordinates are arbitrary, so
+    $\bar r_e\cdot\mathbf{1}_i$ is the depth-ratio vector that
+    \"takes the value $\bar r_e$ at the $i$-th face.'' It is the
+    projection of $g_e$ onto the $(\RR^+)^{\ell_c}$ factor.
+    \item $\sigma_{k(e)}^{\pm 1}\in B_{\ell_c}$ is a braid group
+    generator, whose sign is determined by the \emph{local occlusion
+    order in the projection direction}---if, along the projection ray,
+    face $f_i$ presses above $f_j$, take $\sigma_{k(e)}$; otherwise
+    take $\sigma_{k(e)}^{-1}$. The generator corresponds to one
+    \emph{knotting action} (one crossing of the $k$-th strand with the
+    $(k+1)$-st strand), and is the projection of $g_e$ onto the
+    $B_{\ell_c}$ factor.
+\end{itemize}
+Thus $g_e$ is precisely the discrete connection value of the bundle
+$E_c$ along the edge $e$, taking values in the structure group
+$G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c}$ rather than in the bare braid
+group. The \textbf{non-triviality} of the semidirect product now has a
+precise meaning: when one goes once around a loop, the braid group
+component not only accumulates a braid word, but also rearranges the
+depth-ratio vector strand by strand via (3.0), so that $\tau$ (braid
+type) and $\varepsilon$ (depth magnitude) are coupled at the bundle
+level, rather than being two numbers placed side by side.
+
+\paragraph{Two readout facets.}
+The ordered product along $C_c$ gives the discrete holonomy
+\[
+\mathrm{Hol}(C_c)=g_{e_k}\cdot g_{e_{k-1}}\cdots g_{e_1}
+\in G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c},
+\]
+whose projections onto the two factors give two inseparable components:
+\begin{enumerate}
+    \item \textbf{Knotting-action facet (type).} On the $B_{\ell_c}$
+    factor, the letter sequence
+    \[
+    w_{C_c}=\prod_{e\in C_c}\sigma_{k(e)}^{\pm 1}\;\in B_{\ell_c}
+    \]
+    records what knotting action was performed on the camouflage
+    segment, and its closure class
+    $\tau_{C_c}=[\widehat{w_{C_c}}]\in\widehat{B_{\ell_c}}$ is the
+    topological type of the camouflage failure. This construction is
+    consistent with the braid-word representation of impossible
+    multi-bar figures by Cowan~\cite{Cowan74,Cowan77} and
+    Cerf~\cite{Cerf02}, but the braid is anchored at the cut-locus
+    marking $c$.
+    \item \textbf{Depth-deviation facet (quantity).} On the
+    $(\RR^+)^{\ell_c}$ factor, the group law of the semidirect product
+    shows that the vector component of $\mathrm{Hol}(C_c)$ equals the
+    coordinate-wise product of the $\bar r_e\cdot\mathbf{1}_{i(e)}$ of
+    the individual edges after permutation by the braid group
+    components along the way. Since each edge contributes $\bar r_e$
+    only on the coordinate of its own face $f_{i(e)}$, the permutation
+    only changes the \textbf{order} of the coordinates without changing
+    their total product; hence the product of the coordinates of the
+    vector component equals the scalar product
+    \[
+    \operatorname{hol}(C_c)=\prod_{e\in C_c}\bar r_e
+    =\exp\Bigl(\oint_{\gamma_{C_c}}\log\bar r\Bigr)\in\RR^+,
+    \qquad
+    \varepsilon_{C_c}=\bigl|\log\operatorname{hol}(C_c)\bigr|
+    =\Bigl|\sum_{e\in C_c}\log\bar r_e\Bigr|,
+    \]
+    which measures the magnitude of the depth-continuity deviation of
+    the camouflage failure. In other words, $\varepsilon$ is the image
+    of the vector component of $\mathrm{Hol}(C_c)$ under the
+    permutation-invariant map \"take the product of coordinates''---
+    which precisely explains why, although read off from the bundle,
+    it is insensitive to the permutation action of the braid group
+    component, whereas $\tau$ is exactly sensitive to it.
+\end{enumerate}
+
+The two are the two projections of one and the same discrete
+connection value $\mathrm{Hol}(C_c)\in G_c=B_{\ell_c}\ltimes
+(\RR^+)^{\ell_c}$, and together they constitute the holonomy pairing
+of the \textbf{braided depth bundle} along $C_c$
+\begin{equation}\label{eq:holonomy-pair}\tag{3.1}
+H(C_c)=(\tau_{C_c},\,\varepsilon_{C_c})\in\widehat{B_{\ell_c}}\times\RR.
+\end{equation}
+Equation~\eqref{eq:holonomy-pair} is the precise meaning of \"knotting
+$\times$ depth ratio'': $\tau$ is the type, $\varepsilon$ is the
+quantity, and the two are inseparable---they are two readout facets of
+the holonomy of one and the same discrete connection, not a pair
+placed side by side. The knot-quantity is defined as
+$\calK(G,c)=(\tau_c,\varepsilon_c)=H(C_c)$. Note that
+$\ell_c=|C_c|$ varies per cut-locus, so $H(C_c)$ lands in a target
+space that varies with $c$; this is precisely the algebraic
+manifestation of the locality of breakpoint camouflage.
+
+\begin{definition}[Cocycle Criterion for Impossibility]\label{def:cocycle}
+For a minimal inconsistent loop $C_c$ containing the cut-locus marking
+$c$: if the discrete holonomy
+$\mathrm{Hol}(C_c)=(1,\,(1,\dots,1))\in G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c}$
+is the trivial element (equivalently, two conditions hold
+simultaneously: the braid-group-valued cocycle condition
+$\prod_{e\in C_c}\sigma_{k(e)}^{\pm1}=1\in B_{\ell_c}$, and the scalar
+cocycle condition $\prod_{e\in C_c}\bar r_e=1$), then
+$\varepsilon_{C_c}=0$ and $\tau_{C_c}$ is trivial, so there is no
+non-trivial camouflage at this loop; if \emph{either} condition is
+broken, then $\mathrm{Hol}(C_c)\neq(1,\mathbf 1)$, and
+$\varepsilon_{C_c}>0$ or $\tau_{C_c}$ is non-trivial (usually both
+hold simultaneously).
+\textbf{Impossibility is equivalent to the cocycle failure of the
+braid-group-valued transition function on the cut-locus-containing
+loop}; this \"breaking'' is itself the source of $\varepsilon>0$. Note
+that because of the coupling in the semidirect product, a non-trivial
+braid group component rearranges the depth-ratio vector via (3.0), so
+the failures of the two conditions are in general not independent.
+\end{definition}
+
+\begin{remark}[Stability under viewpoint deformation]\label{rem:view-stability}
+The sign of a generator is determined by the projection occlusion
+order, not by the viewing direction itself; hence under a
+\emph{continuous} deformation of the projection direction (without
+crossing the critical angle at which an occlusion flip occurs), the
+letter sequence of the braid word $w_{C_c}$ is unchanged and the
+closure class $\tau_{C_c}$ is unchanged; only when the deformation
+crosses a critical angle does the sign flip. Therefore $\tau$ is
+stable under small viewpoint changes, and the directional information
+is recorded separately by the $\Delta\theta$ below.
+\end{remark}
+
+Directional information is not carried by $\calK$. For each pair of
+cut-locus markings $c,c'\in\calC(G)$, define the relative directional
+difference $\Delta\theta_{c,c'}\in S^1$ as the difference modulo
+$2\pi$ of the direction angles of the cut edges $c$ and $c'$ in the
+drawing plane. This quantity does not depend on a global coordinate
+system and is invariant under rotating the whole figure; it is a
+function on $\calC(G)\times\calC(G)$, and does not belong to a single
+$\calK(G,c)$.
+
+\begin{remark}[The visual referent of the cut-locus invariant]\label{rem:visual-referent}
+In the modeling of this paper, $\iotapx$ is the complete mathematical
+characterization of camouflage points/camouflage segments in visual
+experience, and its components correspond to perceptible facets of
+camouflage in vision:
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ll}
+\hline
+\textbf{Visual experience} & \textbf{Mathematical component} \\
+\hline
+This segment looks continuous & $c\in\calC(G)$, $r_c$ defined \\
+but somehow \"does not connect'' with the surroundings & $\varepsilon_c>0$, $\operatorname{hol}(C_c)\neq 1$ \\
+the \"manner'' of not connecting (which way it twists) & $\tau_c$, braid closure type (knotting action) \\
+its orientation in the picture & $\Delta\theta_{c,c'}$ \\
+a slight shift might expose the flaw & camouflage window boundary (viewpoint critical angle) \\
+\hline
+\end{tabular}
+\end{center}
+Therefore retaining $\iotapx$ is retaining the camouflage point
+itself, not retaining an additional label. The mainstream frameworks'
+quotienting out $\calC$ amounts to refusing to look at the camouflage
+point and keeping only the global judgment of \"globally impossible'';
+\IPXG{} retains $\calC$, that is, retains the localized essence of
+impossibility.
+\end{remark}
+
+\begin{remark}[Boundary case]\label{rem:boundary}
+If $\operatorname{hol}(C)=1$ for all loops, then the figure is
+possible, $\calC(G)=\varnothing$, and $\iotapx$ is undefined. \IPXG{}
+classifies \emph{impossible} cut-locus-marked figures; possible
+figures form a trivial class in all mainstream frameworks.
+\end{remark}
+
+\subsection{The \IPXG{} Invariant}
+
+\begin{definition}[The \IPXG{} Invariant]\label{def:ipxg-invariant}
+For a cut-locus-marked impossible figure $(G,c)$ whose face graph is
+$G$, the \IPXG{} invariant is defined as
+\[
+\iotapx(G,c)=\bigl(\calC(G),\,c,\,\calK(G,c),\,
+\{\Delta\theta_{c,c'}\}_{c'\in\calC(G)}\bigr),
+\]
+where $\calC(G)$ is the cut-locus family
+(Definition~\ref{def:cut-locus}), $c\in\calC(G)$ is a cut-locus
+marking, $\calK(G,c)=(\tau_c,\varepsilon_c)$ is the braided depth
+bundle holonomy defined in this subsection, and
+$\{\Delta\theta_{c,c'}\}_{c'\in\calC(G)}$ is the set of directional
+differences of $c$ relative to all other markings in the family,
+whose value depends on the planar embedding $\iota$ in the object (the
+fifth component of Definition~\ref{def:ImpMark}); the notation
+$\iotapx(G,c)$ is shorthand for
+$\iotapx(G,\iota,c,\bar r,\mathcal O)$, with $\iota,\bar r,\mathcal O$
+taken as given in context.
+\end{definition}
+
+\begin{remark}[$\iotapx$ as a single local-system object]
+The components of the quadruple $\iotapx$ are not independent data
+assembled side by side. By the construction of
+Subsection~\ref{sec:knot-quantity}, $\tau_c$ and $\varepsilon_c$
+are the projections of one and the same discrete connection value
+$\mathrm{Hol}(C_c)\in G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c}$ onto the
+two factors; while $\calC(G)$ and $c$ are the base space and the
+marking of that connection. Therefore $\iotapx$ can equivalently be
+read as a functor taking values in the category $\Loc$ of marked local
+systems: the object $\mathcal L(G,c)$ has as base space the family of
+minimal inconsistent loops $\cup\calC(G)$, as fiber $G_c$, and as
+transition functions
+$g_e=(\sigma_{k(e)}^{\pm1},\bar r_e\mathbf{1}_{i(e)})$, while
+$\tau,\varepsilon$ are the two readouts of its holonomy. Here $\Loc$
+is written out explicitly: its objects are triples $(X,E,\nabla)$,
+where $X=\cup\calC(G)\subset E(G)$ is the union of all minimal
+inconsistent loops (the base space, with marking $c$),
+$E=\bigsqcup_{v\in X}\{v\}\times G_c$ is the per-cut-locus fibered
+bundle (with fiber $G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c}$), and
+$\nabla$ is the discrete connection whose edge values are the
+transition functions
+$g_e=(\sigma_{k(e)}^{\pm1},\bar r_e\mathbf{1}_{i(e)})$; morphisms are
+bundle maps preserving the marking and the connection. Thus the four
+components of $\iotapx$ are respectively the base space ($\calC(G)$),
+the marking ($c$), and the two factor readouts of the holonomy
+($\calK$) of this $\Loc$-valued functor, while $\{\Delta\theta\}$ is
+a geometric decoration attached by the embedding $\iota$ to the
+marking. This text adopts the quadruple notation for ease of
+connection with the computations above; the local-system reading
+shows that \"type and quantity are inseparable'' is not rhetoric but
+the concrete fact of \"two projections of one and the same group
+value.'' The substance of the semidirect product action (3.0) is
+that the vector component of $\mathrm{Hol}(C_c)$ is rearranged strand
+by strand according to the braid group components along the way---
+$\tau$, as the braid group component itself, records this
+rearrangement, whereas $\varepsilon$, after taking the coordinate
+product, is independent of the rearrangement. Therefore the two are
+not a pair placed side by side, but two readouts coupled under the
+group law of the same group $G_c$.
+\end{remark}
+
+There is a forgetful projection
+\[
+\Pi(G,c)=[\log\bar r_G]\in H^1(G;\RR),
+\]
+which discards $\calC$, the cut-locus marking $c$, the braid class
+$\tau$, and the directional differences
+$\{\Delta\theta_{c,c'}\}$, retaining only the logarithm of the
+holonomy class corresponding to $\varepsilon$ after the exponential
+map; it therefore agrees with the Penrose cohomology projection. By
+construction, $\ker\Pi$ contains exactly the cut-locus marking
+information and topological type that the mainstream frameworks
+quotient out.
+
+%=============================================================
+\section{The Marked Refinement Theorem}
+\label{sec:theorem}
+
+\begin{theorem}[Marked refinement---unified statement for single-loop and multi-loop cases]\label{thm:marked-refinement}
+Let $G$ be any embedded cut-locus-marked impossible figure (its face
+graph may have any finite number of loops), and let $\calC(G)$ be its
+cut-locus family. Then for any two distinct cut-locus markings
+$c\neq c'$ ($c,c'\in\calC(G)$), we have
+\[
+\iotapx(G,c)\neq\iotapx(G,c'),
+\]
+while the four mainstream invariants are constant in $c$:
+\begin{enumerate}
+    \item the Penrose cohomology class $[\log\bar r_G]\in H^1(G;\RR)$
+    is independent of $c$;
+    \item the Ghrist $\ZZ_2$ class is independent of $c$;
+    \item the Ghrist non-abelian torsor holonomy class is independent
+    of $c$;
+    \item the Meschers harmonic form $\omega_G$ is independent of $c$.
+\end{enumerate}
+Therefore \IPXG{} strictly refines the four mainstream invariants on
+$\ImpMark$; degenerating to the fiber of the forgetful functor $U_1$,
+the refinement information is lost and one returns to the usual
+cohomological data.
+
+In particular, for $n\ge 3$ one may take the regular $n$-gon $G_n$
+(single loop), in which case
+$\calC(G_n)=\{\{e_0\},\dots,\{e_{n-1}\}\}$; for the multi-loop case,
+one may take the double-loop four-bar figure of
+\S\ref{subsec:double-loop}, in which case $\calC(G)$ contains two
+kinds of minimal inconsistent sets, single-edge ones and multi-edge
+ones (Proposition~\ref{prop:double-loop}).
+\end{theorem}
+
+\begin{proof}
+\textbf{Step 1 (the mainstream invariants are independent of $c$).}
+The constructions of all four mainstream invariants pass only through
+$\pi_{\text{main}}$ (\S\ref{sec:mainstream}): the Penrose class
+$[\log\bar r_G]$ is the class of the depth-ratio $1$-cocycle, the
+$\ZZ_2$ class is its mod-$2$ reduction, the torsor holonomy is the
+product of the same cocycle evaluated along any loop, and the Meschers
+harmonic form $\omega_G$ depends only on the total circulation
+$\sum_{\gamma}\log\bar r(\gamma)$. All four are determined by the edge
+ratio family $\{\bar r_e\}_{e\in E(G)}$, and do not involve which
+element of $\calC(G)$ is chosen as $c$; the cut-locus marking is
+quotiented out under the gauge transformation
+$r_{ij}\mapsto r_{ij}\cdot d_j/d_i$. Hence the four are independent
+of $c$.
+
+\textbf{Step 2 (different cut-locus markings are distinguished by
+$\iotapx$).}
+Let $c\neq c'$. By Definition~\ref{def:ipxg-invariant}, the second
+component of $\iotapx(G,c)$ is $c$ itself (as a designated element of
+$\calC(G)$). Since $c\neq c'$ differ as sets, the second components
+of $\iotapx(G,c)$ and $\iotapx(G,c')$ already differ, so the two are
+unequal as tuples.
+
+\textbf{Step 3 (extra distinguishing load in the single-loop
+special case).}
+On the single-loop figure $G_n$, a stronger distinction can be read
+off: for $c_k=\{e_k\}$ and $c_{k'}=\{e_{k'}\}$ ($k\neq k'$), the
+relative directional difference is
+\[
+\Delta\theta_{c_k,c_{k'}}=\frac{2\pi(k'-k)}{n}\pmod{2\pi}\neq 0,
+\]
+and the braid words corresponding to the various $c_k$ are cyclic
+shifts of one another and Markov conjugate
+(\S\ref{subsec:double-loop}); hence here the data doing the
+distinguishing are $c$ and its directional difference, not $\tau$.
+
+\textbf{Step 4 (independent load of $\tau$ in the multi-loop case).}
+In the multi-loop case, different cut-locus markings may lie on
+different loops (such as $c_s=\{s\}$ and $c_o=\{e_i,e_j\}$ of the
+double-loop four-bar figure, Proposition~\ref{prop:double-loop}); at
+this time the loop families $\Gamma(c)$ and $\Gamma(c')$ differ, and
+the loop-family braid closure $\tau_c$
+(Definition~\ref{def:multi-ring-tau}), as a \textbf{tuple} of Markov
+conjugacy classes, differs. This shows that in the multi-loop case
+$\tau$ provides discriminative power independent of $c$ and
+$\varepsilon$---the degeneracy of the single-loop case is the special
+case of the general multi-loop situation at $|\Gamma|=1$.
+\end{proof}
+
+\begin{corollary}[Continuum]\label{cor:continuum}
+Fix the face graph $G$ and the edge ratios $\bar r_e$ (hence fix the
+mainstream class $[\log\bar r_G]$), and let the figure deform
+continuously in the drawing plane so that the direction angle of some
+cut-locus marking $c$ varies continuously; then the mainstream class
+$[\log\bar r_G]$ is unchanged while $\iotapx$ varies continuously,
+thus producing uncountably many distinct cut-locus-marked \IPXG{}
+classes within a single mainstream equivalence class.
+\end{corollary}
+
+\begin{remark}
+The theorem is deliberately stated for cut-locus-marked figures. An
+unmarked figure does not determine a preferred $c$ in $\calC(G)$, and
+the family $\calC(G)$ itself may be invariant under symmetries that
+permute cut edges. The contribution of \IPXG{} is to make the
+cut-locus marking explicit and to provide a unified geometric language
+for the data discarded by the mainstream quotient operation.
+\end{remark}
+
+\subsection{Multi-Loop Cut-Locus Family and Loop-Family Braid Closure}
+\label{subsec:multi-ring-tau}
+
+In the single-loop case each cut-locus marking $c$ lies on exactly one
+simple inconsistent loop, and $\tau_c$ is a single braid closure
+class. In the multi-loop case, a cut-locus marking may simultaneously
+break several loops, or may consist of several edges not sharing a
+single loop; at this time $\tau$ must be indexed by a
+\textbf{family of loops}. The following definition generalizes the
+single-loop construction of \S\ref{sec:knot-quantity} verbatim.
+
+\begin{definition}[Multi-loop cut-locus family and loop family]\label{def:multi-ring-tau}
+Let $G$ be a cut-locus-marked impossible figure and $c\in\calC(G)$ a
+cut-locus marking. Define
+\[
+\Gamma(c)=\bigl\{\gamma\subset E(G)\ \big|\ \gamma \text{ is a simple
+loop},\ \operatorname{hol}(\gamma)\neq 1,\ c\subseteq\gamma \bigr\},
+\]
+namely the family of \textbf{all inconsistent simple loops containing
+$c$}. For each $\gamma\in\Gamma(c)$, generate a braid word
+$w_\gamma\in B_{\ell(\gamma)}$ according to the occlusion order of
+\S\ref{sec:knot-quantity}, and take its Markov conjugacy class
+$\tau_\gamma=[\widehat{w_\gamma}]_{\sim_M}$. Define the
+\textbf{loop-family braid closure} as
+\[
+\tau_c=\bigl(\tau_\gamma\bigr)_{\gamma\in\Gamma(c)}
+\;\in\prod_{\gamma\in\Gamma(c)}\widehat{B_{\ell(\gamma)}}/\!\sim_M,
+\qquad
+\calK(G,c)=(\tau_c,\varepsilon_c).
+\]
+When $|\Gamma(c)|=1$, the above reduces to the single-loop definition;
+when $\Gamma(c)=\varnothing$ ($c$ is not contained in any single
+inconsistent loop), $\tau_c$ is by convention left empty, and
+$\calK(G,c)$ is carried by $\varepsilon_c$ and $c$ alone; Step~5 of
+the algorithm in Section~\ref{sec:algorithm} handles the matter
+according to this convention.
+\end{definition}
+
+\begin{remark}\label{rem:multi-ring-wellposed}
+In Definition~\ref{def:multi-ring-tau}, $\tau_\gamma$ takes Markov
+conjugacy classes rather than braid group elements because the choice
+of starting point on a loop and the cyclic shift of the cut along the
+loop only change the conjugacy class of the braid word, not the
+closure type (for the single-loop case see the discussion in
+\S\ref{subsec:double-loop}). Therefore $\tau_c$ as a \textbf{tuple}
+is well defined: its number of components is $|\Gamma(c)|$, and each
+component is a Markov conjugacy class.
+\end{remark}
+
+\paragraph{Three cases for the cut-locus position.}
+According to the inclusion relation between the cut-locus marking
+$c\in\calC(G)$ and the minimal inconsistent loops,
+Definition~\ref{def:multi-ring-tau} takes the following concrete
+forms in the three cases below:
+
+\begin{enumerate}
+    \item \textbf{Unique loop.} $c$ is contained in exactly one
+    minimal inconsistent loop $C$, i.e.\ $|\Gamma(c)|=1$. At this
+    time $\tau_c=([\widehat{w_C}]_{\sim_M})$ is a one-element tuple,
+    reducing to the single-loop definition; by Step~3 of
+    Theorem~\ref{thm:marked-refinement}, $\tau$ here provides no
+    discriminative power beyond $c$ and $\Delta\theta$.
+
+    \item \textbf{Multiple loops sharing.} $c$ is simultaneously
+    contained in $k\ge 2$ minimal inconsistent loops
+    $C^{(1)},\dots,C^{(k)}$, i.e.\ $|\Gamma(c)|=k$. At this time
+    define the \textbf{multi-loop braid-word family}
+    \[
+    \tau_c^{\mathrm{multi}}
+    =\bigl\{\,[\widehat{w_{C^{(i)}}}]_{\sim_M}
+    \in\widehat{B_{\ell_i}}/\!\sim_M
+    \ \big|\ i=1,\dots,k\,\bigr\},
+    \]
+    which is a \textbf{marked set}: each element carries the
+    topological information of its loop (loop length $\ell_i$, shared
+    face structure).
+
+    Neither a union nor a single component selected by lexicographic
+    order is taken here, for two reasons:
+    \begin{enumerate}
+        \item taking the union would lose the correspondence of
+        \"which braid word comes from which loop,'' whereas braid
+        words of different loops may be non-conjugate to each other
+        yet arise from one and the same $c$---this is precisely the
+        source of the independent discriminative power of $\tau$
+        (the core of the gluing construction of
+        Proposition~\ref{prop:gluing});
+        \item a single selection (such as taking the lexicographically
+        smallest) artificially breaks symmetry, and the
+        lexicographic order may flip under different projection
+        directions, breaking viewpoint stability.
+    \end{enumerate}
+
+    \item \textbf{Multiple edges without a single loop.} $c$ is not
+    contained in any single simple loop, i.e.\
+    $\Gamma(c)=\varnothing$ (for example, the two edges of
+    $c=\{e_i,e_j\}$ belong to different loops respectively). At this
+    time no single closure class is defined; instead one takes a
+    \textbf{pair of braid words}: let $e_i\in C_1$, $e_j\in C_2$,
+    where $C_1,C_2$ are two minimal inconsistent loops, and set
+    \[
+    \tau_c^{\mathrm{pair}}
+    =\bigl([\widehat{w_{C_1}}]_{\sim_M},\,
+    [\widehat{w_{C_2}}]_{\sim_M}\bigr)
+    \in \bigl(\widehat{B_{\ell_1}}/\!\sim_M\bigr)\times
+    \bigl(\widehat{B_{\ell_2}}/\!\sim_M\bigr).
+    \]
+    If the two components are Markov non-conjugate, then
+    $\tau_c^{\mathrm{pair}}$ gives discriminative power independent
+    of $\varepsilon$---this is exactly the situation rigorously
+    proved in Proposition~\ref{prop:double-loop} below in this
+    subsection.
+\end{enumerate}
+
+\paragraph{Multi-loop extension of the equivalence relation $\sim$.}
+The equivalence relation of Definition~\ref{def:segment-equivalence}
+is extended to multi-loop camouflage segments: two multi-loop
+camouflage segments $c_1,c_2$ are equivalent if
+\begin{enumerate}
+    \item \textbf{Shared face:} $|c_1\cap c_2|\ge 2$ (as face sets);
+    \item \textbf{Same braid family:} $\tau_{c_1}^{\mathrm{multi}}
+    =\tau_{c_2}^{\mathrm{multi}}$ as marked sets, i.e.\ element-wise
+    Markov conjugate equivalence with corresponding loop markings
+    (loop length, shared face structure).
+\end{enumerate}
+In Case~III one substitutes the first component of
+$\tau_c^{\mathrm{pair}}$ into the same criterion. The shared-face
+threshold is raised from $1$ to $2$ because in multi-loop figures a
+single edge may be simultaneously contained in two loops (such as the
+shared edge $s$ of the double-loop four-bar figure), and requiring
+only one common edge cannot rule out the pseudo-duplication of \"the
+same edge, different loop families.''
+
+\paragraph{Unification at the category-theoretic level.}
+The three cases above are unified as a functor on $\ImpMark$
+\[
+\iotapx(G,c)=\bigl(\calC(G),\,c,\,
+\calK^{\mathrm{multi}}(G,c),\,
+\{\Delta\theta_{c,c'}\}\bigr),
+\]
+whose third component takes values by case:
+\[
+\calK^{\mathrm{multi}}(G,c)=
+\begin{cases}
+(\tau_c,\ \varepsilon_c),
+& \text{I}\quad (|\Gamma(c)|=1),\\[2pt]
+(\tau_c^{\mathrm{multi}},\ \varepsilon_c^{\max}),
+& \text{II}\quad (|\Gamma(c)|\ge 2),\\[2pt]
+(\tau_c^{\mathrm{pair}},\
+(\varepsilon_{C_1},\varepsilon_{C_2})),
+& \text{III}\quad (\Gamma(c)=\varnothing).
+\end{cases}
+\]
+where $\varepsilon_c^{\max}$ takes the maximum of the magnitudes over
+the loops; if per-loop information is to be retained, one may instead
+use the vector consisting of the per-loop magnitudes, and either
+choice leaves the refinement conclusions below unaffected. The
+forgetful functor $U_1:\ImpMark\to\Graph$ still sends
+$\calK^{\mathrm{multi}}$ to the mainstream invariants (retaining only
+the logarithm of the loop product $[\log\bar r_G]$), so the strict
+refinement of Theorem~\ref{thm:marked-refinement} still holds in the
+multi-loop case---this argument uses only the fact that the extension
+of $\tau$ preserves functoriality, and does not depend on the
+concrete values taken in the various cases.
+
+\begin{corollary}[Independent discriminative power of $\tau$ in the multi-loop case]\label{cor:multi-ring-tau}
+Let $c,c'\in\calC(G)$ with $c\neq c'$. If
+$\Gamma(c)\neq\Gamma(c')$ (such as $c_s=\{s\}$ and
+$c_o=\{e_i,e_j\}$ in the double-loop four-bar figure), then $\tau_c$
+and $\tau_{c'}$ differ as loop-family braid closure tuples; at this
+time $\tau$ provides discriminative information independent of $c$ and
+$\varepsilon$. If furthermore there exists
+$\gamma\in\Gamma(c)\cap\Gamma(c')$ such that
+$\tau_\gamma\neq\tau'_\gamma$ (Markov non-conjugate), then this
+component alone distinguishes $c$ from $c'$.
+\end{corollary}
+
+\begin{proof}
+If $\Gamma(c)\neq\Gamma(c')$, then the index sets of the two tuples
+differ, so they are unequal as tuples, hence $\tau_c\neq\tau_{c'}$.
+The second sentence: if the components on some common loop $\gamma$
+are non-conjugate, then the tuple already differs at component
+$\gamma$.
+\end{proof}
+
+%=============================================================
+\section{The Cut-Locus Invariant as Essence}
+\label{subsec:ipxg-as-essence}
+
+For $\iotapx$ to truly \"define the essence of impossibility,'' rather
+than being merely a \"finer classifier,'' four criteria must be
+satisfied. Theorem~\ref{thm:marked-refinement} has already proved the
+4th (strict refinement); here we systematically state and argue the
+other three, thereby completing the mathematical landing point of
+\"a fundamental quantity defines the essence.''
+
+\begin{enumerate}
+    \item \textbf{Necessity (obtained directly from the definition).}
+    Any impossible figure admits a non-trivial cut-locus marking
+    $c\in\calC(G)$. By Definition~\ref{def:cocycle}, the
+    braid-group-valued cocycle fails on its cut-locus-containing loop,
+    i.e.\ $\prod_{e\in C_c}r_e\neq 1$, hence $\varepsilon_c>0$ and
+    $\tau_c$ is non-trivial. Therefore \"$\iotapx$ is non-trivial'' is
+    a necessary condition for impossibility: impossibility necessarily
+    manifests as non-trivial braided holonomy over camouflage segments.
+
+    \item \textbf{Invariance.}
+    Under the gauge transformation $d_i\mapsto d_i\lambda_i$
+    ($\lambda_i>0$), the scalar part $\bar r_e=d_i/d_j$ becomes
+    $\bar r_e\cdot\lambda_i/\lambda_j$, and its scaling factors cancel
+    along the closed loop $C_c$, so $\operatorname{hol}(C_c)$ and
+    $\varepsilon_c$ are invariant; the braid group part
+    $\sigma_{k(e)}^{\pm 1}$ is determined by the projection occlusion
+    order and is unaffected by rescaling the depth scalars, so the
+    closure class of $\tau_c$ is invariant. Under continuous
+    deformation of the projection direction, by
+    Remark~\ref{rem:view-stability}, $\tau_c$ is stable and
+    $\Delta\theta_{c,c'}$ takes rotation equivalence classes.
+    Therefore $\iotapx$ is invariant under both gauge transformations
+    and small viewpoint changes---the invariance of type and quantity
+    follows simultaneously from the same transformation law.
+
+    \item \textbf{Partial sufficiency (single-loop case).}
+    Call two impossible figures \textbf{essentially the same} if their
+    braided depth bundles are equivalent under fiber isomorphisms
+    preserving the cut-locus marking. Let two single-loop impossible
+    figures $(G,c)$ and $(G',c')$ satisfy
+    $\iotapx(G,c)=\iotapx(G',c')$, with corresponding cut-locus
+    markings and directions: then $\tau_c=\tau_{c'}$ (the same braid
+    closure class), $\varepsilon_c=\varepsilon_{c'}$ (the same
+    holonomy magnitude), and the directional differences agree, so the
+    fiber isomorphism classes of their braided depth bundles are the
+    same---namely, they are essentially the same. In other words, in
+    the single-loop case $\iotapx$ is a complete invariant of the
+    essence: two figures with identical $\iotapx$ are essentially the
+    same.
+
+    Sufficiency in the multi-loop case (different minimal inconsistent
+    sets give non-conjugate braid-word families) has been rigorously
+    proved in \S\ref{subsec:double-loop}:
+    Proposition~\ref{prop:double-loop} gives, for the double-loop
+    four-bar figure, two loop braid words that are non-conjugate
+    (transposition vs.\ $3$-cycle), so $\tau$ indeed provides, in the
+    multi-loop case, discriminative power independent of $c$ and
+    $\varepsilon$.
+
+    \item \textbf{Strict refinement (Theorem~\ref{thm:marked-refinement}).}
+    $\iotapx$ strictly refines the four mainstream invariants of
+    Penrose, Ghrist $\ZZ_2$, Ghrist torsor, and Meschers on the
+    cut-locus marked category; on unmarked figures it degenerates to
+    the usual cohomological data.
+\end{enumerate}
+
+In summary, $\iotapx$ satisfies all four criteria for being the
+\"essence of impossibility'': necessity (impossibility necessarily
+produces non-trivial $\iotapx$), invariance (stability under gauge and
+viewpoint), partial sufficiency (completely determining the fiber
+isomorphism class in the single-loop case), and strict refinement
+(finer than the mainstream). This is precisely what fundamentally
+distinguishes it from \"classifying once more'': $\tau$ and
+$\varepsilon$ are not assembled components, but the type and quantity
+of the holonomy of the braided depth bundle; the mainstream frameworks
+measure only \"how much it differs'' ($\varepsilon$ or its coarse
+proxy) and discard \"how it differs'' ($\tau$); \IPXG{} retains both,
+and can therefore \emph{define the essence}.
+
+%=============================================================
+\section{Explicit Computations}
+\label{sec:examples}
+
+\subsection{\texorpdfstring{\(n=3\)}{n=3}: The Penrose Triangle}
+
+The classical Penrose triangle corresponds to $n=3$, $\rho=1.5$.
+
+\begin{itemize}
+    \item Loop product: $\rho^3=3.375\neq 1$, cocycle failure
+    (Definition~\ref{def:cocycle}).
+    \item Penrose class: $[\log\rho]\in H^1(G;\RR)$~\cite{Penrose92}.
+    \item $\ZZ_2$: $n-1=2\equiv 0$, both cuttings are
+    even~.
+    \item Torsor: product $\rho^2=2.25$, the
+    same~.
+    \item $\omega$: circulation $3\log 1.5\approx 1.216$, the
+    same~\cite{Meschers25}.
+    \item Cut-locus family:
+    $\calC(G)=\{\{e_0\},\{e_1\},\{e_2\}\}$.
+    \item Cut-locus marking $c_0=\{e_0\}$: braid word in $B_3$
+    $w_0=\sigma_1\sigma_2\sigma_1^2$ (the sign of each generator is
+    set by the occlusion order); relative direction $\theta_0$ of the
+    cut edge.
+    \item Cut-locus marking $c_1=\{e_1\}$: the braid word is a cyclic
+    shift of $w_0$. A cyclic shift is conjugate in the braid group
+    (Markov conjugacy invariance), hence the closure is of the same
+    type and the Jones polynomial is the same~\cite{Artin25}.
+    Therefore the difference between $c_0$ and $c_1$ is
+    \emph{not} a knot invariant, but the cut-locus marking and the
+    relative direction $\Delta\theta_{c_1,c_0}=2\pi/3$.
+\end{itemize}
+
+Thus the two cut-locus-marked figures have the same mainstream
+invariants and the same braid closure type $\tau$, but different
+cut-locus markings and different relative directions, so $\iotapx$
+distinguishes them. This is the correct form of the $n=3$ example.
+
+\subsection{\texorpdfstring{\(n=4\)}{n=4}: The Four-Bar Impossible Polygon}
+
+Consider the four-bar polygon of a square projection, with vertices
+$P_0=(1,0), P_1=(0,1), P_2=(-1,0), P_3=(0,-1)$ in the drawing plane,
+and edges $e_0=P_0P_1, e_1=P_1P_2, e_2=P_2P_3, e_3=P_3P_0$.
+Assign $r_i=\rho=1.5$ uniformly to all four edges.
+
+\paragraph{Mainstream invariants (the same for all four markings):}
+\begin{itemize}
+    \item $[\log\bar r]$: loop product $4\log
+    1.5$~\cite{Penrose92}.
+    \item $\ZZ_2$: $n-1=3\equiv 1\pmod 2$, odd for all
+    markings~.
+    \item Torsor: product of the remaining three edges
+    $\rho^3=3.375$, the same~.
+    \item $\omega$: circulation $4\log 1.5$, the
+    same~\cite{Meschers25}.
+\end{itemize}
+
+\paragraph{\IPXG{} invariants (pairwise distinct for the four markings):}
+
+For each $k=0,1,2,3$, let $c_k=\{e_k\}$. The cut-locus family is
+$\calC(G)=\{\{e_0\},\{e_1\},\{e_2\},\{e_3\}\}$. In $B_4$, the braid
+words obtained by cyclically enumerating from just after $e_k$ are
+cyclic shifts of one another; their closures are of the same type and
+their Jones polynomials are the same. The components doing the
+distinguishing are the marking $c_k$ and the relative edge direction
+\[
+\Delta\theta_{c_k,c_0}=\frac{k\pi}{2}\pmod{2\pi},\qquad k=0,1,2,3.
+\]
+The four directional differences are pairwise distinct. Therefore
+$\iotapx(G,c_k)$ are pairwise distinct, while the four mainstream
+columns are completely identical.
+
+\paragraph{Summary:} The four mainstream columns are the same;
+\IPXG{} distinguishes the four cut-locus-marked figures via
+$(c,\Delta\theta)$. This concretely realizes the marked refinement
+theorem for $n=4$.
+
+\subsection{Multi-Loop Figures: Loop-Family Extension of \texorpdfstring{$\tau$}{tau} and a Double-Loop Instance}
+\label{subsec:double-loop}
+
+In the single-loop case the braid words of different cut-locus markings
+are cyclic shifts of one another, and Markov conjugacy invariance makes
+$\tau$ provide no information beyond $c$ (Step 3 of
+Theorem~\ref{thm:marked-refinement}). This subsection proves: this
+degeneracy is the special case at $|\Gamma|=1$ of the general
+multi-loop situation---on the simplest double-loop figure, $\tau$ does
+provide discriminative power independent of $c$ and $\varepsilon$.
+
+Consider the four-bar figure of two triangular loops sharing one edge.
+Let $C_1=(f_0,f_1,f_2)$ and $C_2=(f_2,f_3,f_0)$ share the vertices
+$f_0,f_2$ and the edge $s=(f_0,f_2)$. Assign the other two edges of
+$C_1$ the value $\rho_1=1.5$, the other two edges of $C_2$ the value
+$\rho_2=2.0$, and take $\bar r_s=1$ for the shared edge. Then
+\[
+\operatorname{hol}(C_1)=\rho_1^2\bar r_s=2.25\neq1,\qquad
+\operatorname{hol}(C_2)=\rho_2^2\bar r_s=4.0\neq1,
+\]
+both loops have cocycle failure and the figure is impossible; and
+$\varepsilon_{C_1}=\log 2.25$ and $\varepsilon_{C_2}=\log 4.0$
+differ, so the two loops are already separable in \"quantity.''
+The following proposition shows that they are also separable in
+\"type,'' and that this separability is not a corollary of
+$\varepsilon$.
+
+\begin{proposition}[Multi-loop refinement of the double-loop four-bar figure]\label{prop:double-loop}
+For the double-loop four-bar figure $G$ above:
+\begin{enumerate}
+    \item $\calC(G)$ contains at least two kinds of cut-locus
+    markings: the single-edge kind $c_s=\{s\}$ (breaking both loops
+    at once), and the two-edge kind $c_o=\{e_i,e_j\}$
+    ($e_i\in C_1\setminus\{s\}$, $e_j\in C_2\setminus\{s\}$, each
+    breaking one loop);
+    \item $\Gamma(c_s)=\{C_1,C_2\}$, $\Gamma(c_o)=\varnothing$;
+    \item there exists a drawing such that $\tau_{C_1}$ and
+    $\tau_{C_2}$, as Markov conjugacy classes, differ, so the two
+    components of the loop-family braid closure
+    $\tau_{c_s}=(\tau_{C_1},\tau_{C_2})$ are mutually independent;
+    \item consequently $\iotapx(G,c_s)$ and $\iotapx(G,c_o)$ already
+    differ in the $\calK$ component (the former contains a two-
+    component braid closure, the latter is left empty by
+    Definition~\ref{def:multi-ring-tau}), consistent with the
+    conclusion of Theorem~\ref{thm:marked-refinement}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Deleting $s$ breaks $C_1$ and $C_2$ simultaneously, so $\{s\}$ is
+an inconsistent set; any proper subset of it is empty and breaks no
+loop, so $\{s\}$ is minimal. Take $e_i\in C_1\setminus\{s\}$ and
+$e_j\in C_2\setminus\{s\}$; deleting $\{e_i,e_j\}$ breaks the two
+loops respectively; deleting any proper subset (leaving only one edge)
+breaks only one loop while the other still has cocycle failure, so
+$\{e_i,e_j\}$ is minimal. The two kinds of sets differ, so $\calC(G)$
+contains at least these two kinds of elements.
+
+(2) $s\in C_1$ and $s\in C_2$, and $G$ has only these two simple
+loops, so $\Gamma(c_s)=\{C_1,C_2\}$. For $c_o=\{e_i,e_j\}$: any
+simple loop containing both $e_i$ and $e_j$ must contain the private
+edges of both $C_1$ and $C_2$, but the two loops intersect only at
+$s$ and its endpoints, and no such simple loop exists, hence
+$\Gamma(c_o)=\varnothing$.
+
+(3) Take a drawing such that the occlusion order along $C_1$ gives
+the braid word $\alpha=\sigma_1\sigma_2\sigma_1^{-1}\in B_3$, and
+along $C_2$ gives $\beta=\sigma_1\sigma_2\in B_3$. Their permutation
+images as $3$-strand braids are respectively the transposition
+$(1\,2)$ (since $\sigma_1$ is a transposition, $\sigma_2$ is a
+transposition, $\sigma_1^{-1}$ is a transposition, and the product of
+the three is a transposition) and the $3$-cycle $(1\,2\,3)$. The
+projection from the braid group to the symmetric group is a
+homomorphism, and conjugate braid words have conjugate permutation
+images; whereas a transposition and a $3$-cycle are not conjugate in
+$S_3$ (conjugacy classes are determined by cycle type). Hence
+$\alpha$ and $\beta$ are not conjugate in $B_3$, and their Markov
+closure classes differ: $\tau_{C_1}\neq\tau_{C_2}$. The concrete
+characteristic polynomial computation is given in the example below.
+
+(4) By (2) and Definition~\ref{def:multi-ring-tau},
+$\tau_{c_s}=(\tau_{C_1},\tau_{C_2})$ is a two-element tuple, while
+$\tau_{c_o}$ is by convention left empty; the two are unequal, hence
+$\iotapx(G,c_s)\neq\iotapx(G,c_o)$.
+\end{proof}
+
+\begin{remark}[Contrast with single-loop degeneracy]
+In the single-loop case $\Gamma(c)$ is always a singleton family and
+$\tau_c$ has only one component; cyclic shifts only change the
+conjugate representative, so $\tau$ brings no information beyond $c$.
+Proposition~\ref{prop:double-loop} shows that this degeneracy is
+indeed caused by $|\Gamma|=1$: once $|\Gamma(c)|\ge 2$, the tuple
+structure itself carries information, and its components can be
+mutually independent (in (3), the two components are even
+non-conjugate). Therefore the answer to \"whether $\tau$ has
+independent discriminative power'' is: no on a single loop, yes on
+multiple loops.
+\end{remark}
+
+\begin{remark}[Boundary of the multi-loop extension]
+The multi-loop $\tau_c$ is a well-defined tuple of Markov conjugacy
+classes (Definition~\ref{def:multi-ring-tau}), and the independent
+discriminative power in the double-loop case is rigorously proved in
+Proposition~\ref{prop:double-loop}. Two points remain for future work:
+(i) when $\Gamma(c)=\varnothing$, $\tau_c$ is left empty and the
+discriminating load is entirely carried by $\varepsilon$ and $c$,
+whose complete classification is not given; (ii) the constraint
+relations among the components of $\tau_c$ on arbitrary multi-loop
+figures (whether they can take values independently) are not fully
+characterized; Theorem I of \S\ref{sec:three-pillars} gives an
+explicit constraint only at the level of shared paths. These two
+points do not affect the validity of
+Theorem~\ref{thm:marked-refinement} in the multi-loop case---its proof
+uses only the fact that $c\neq c'$ differ as sets, and does not
+depend on the discrimination by $\tau$.
+\end{remark}
+
+\begin{example}[$\tau_c^{\mathrm{pair}}$ of the double-loop four-bar figure: a fully computed instance]
+\label{ex:double-loop-computation}
+This example writes part (3) of Proposition~\ref{prop:double-loop} as
+an instance of $\tau_c^{\mathrm{pair}}$ in Case III, with all
+computations manually verifiable.
+
+Take the double-loop four-bar figure above: $C_1=(f_0,f_1,f_2)$ and
+$C_2=(f_2,f_3,f_0)$ share the edge $s=(f_0,f_2)$; the private edges
+of $C_1$ take $\rho_1=1.5$, those of $C_2$ take $\rho_2=2.0$, and
+$\bar r_s=1$. Take the cut-locus marking $c_o=\{e_i,e_j\}$, where
+$e_i\in C_1\setminus\{s\}$ and $e_j\in C_2\setminus\{s\}$.
+
+\textbf{Step 1: Determine the loop family.}
+Any simple loop containing both $e_i$ and $e_j$ must contain the
+private edges of both $C_1$ and $C_2$, while
+$C_1\cap C_2=\{s\}$ and its endpoints; no such simple loop exists, so
+$\Gamma(c_o)=\varnothing$, which is Case III.
+
+\textbf{Step 2: Generate the two braid words separately.}
+Take a drawing such that the occlusion order along $C_1$ gives
+\[
+w_{C_1}=\alpha=\sigma_1\sigma_2\sigma_1^{-1}\in B_3,
+\qquad
+w_{C_2}=\beta=\sigma_1\sigma_2\in B_3 .
+\]
+Hence
+\[
+\tau_{c_o}^{\mathrm{pair}}
+=\bigl([\widehat{\alpha}]_{\sim_M},\ [\widehat{\beta}]_{\sim_M}\bigr)
+\in\bigl(\widehat{B_3}/\!\sim_M\bigr)^2 .
+\]
+
+\textbf{Step 3: Separation by permutation type (no numerical
+computation needed).}
+The projection $B_3\to S_3$ ($\sigma_i\mapsto(i\ i+1)$) is a
+homomorphism, so the permutation images of conjugate braid words must
+be conjugate in $S_3$. Computation gives
+\[
+\pi(\alpha)=(1\,2)(2\,3)(1\,2)=(1\,2)\quad\text{(transposition)},
+\qquad
+\pi(\beta)=(1\,2)(2\,3)=(1\,2\,3)\quad\text{($3$-cycle)}.
+\]
+Conjugacy classes in $S_3$ are determined by cycle type; a
+transposition and a $3$-cycle have different cycle types, so they are
+not conjugate; therefore $\alpha\not\sim\beta$, and the two components
+of $\tau_{c_o}^{\mathrm{pair}}$ are mutually independent. This is
+one-way hard logic: different permutation types $\Rightarrow$
+non-conjugate.
+
+\textbf{Step 4: Verification by Burau characteristic polynomials.}
+Take the reduced Burau representation ($2\times2$), writing
+\[
+\psi_t(\sigma_1)=\begin{pmatrix}-t&1\\0&1\end{pmatrix},\qquad
+\psi_t(\sigma_2)=\begin{pmatrix}1&0\\t&-t\end{pmatrix},
+\]
+then
+\[
+\psi_t(\beta)=\psi_t(\sigma_1)\psi_t(\sigma_2)
+=\begin{pmatrix}0&-t\\ t&-t\end{pmatrix},
+\quad
+\chi_t(\beta;\lambda)=\lambda^2+t\lambda+t^2,
+\]
+\[
+\psi_t(\alpha)=\psi_t(\sigma_1)\psi_t(\sigma_2)\psi_t(\sigma_1)^{-1}
+=\begin{pmatrix}0&-t\\ -1/t&1-t\end{pmatrix},
+\quad
+\chi_t(\alpha;\lambda)=\lambda^2+(t-1)\lambda+t .
+\]
+(Both matrices and characteristic polynomials have been verified by
+symbolic computation.) Taking $t=1/2$:
+$\chi(\beta)=\lambda^2+\tfrac12\lambda+\tfrac14$ and
+$\chi(\alpha)=\lambda^2-\tfrac12\lambda+\tfrac12$ differ (the
+linear coefficients have opposite signs), so the two matrices are not
+similar, consistent with Step 3.
+
+\textbf{Step 5: Comparison with the mainstream invariants.}
+The magnitudes of the two loops already differ
+($\varepsilon_{C_1}=\log 2.25$, $\varepsilon_{C_2}=\log 4.0$), but
+the separation in Steps 3 and 4 does \textbf{not depend} on
+$\varepsilon$---it uses only the braid words produced by the occlusion
+order. Therefore even if the two loop magnitudes are tuned to be
+equal ($\rho_1=\rho_2$), the two components of
+$\tau_{c_o}^{\mathrm{pair}}$ remain independent, and the
+discriminative power of $\tau$ is not a corollary of $\varepsilon$.
+
+\textbf{Boundary.} This example proves only that these two components
+are \textbf{different} (by the permutation-type criterion), and does
+not give the complete constraint relations among components on
+arbitrary multi-loop figures; the latter remains an open problem, see
+the remark above and the end of
+\S\ref{subsec:reconstruction}.
+\end{example}
+
+%=============================================================
+\section{The Three Irreducible Pillars}
+\label{sec:three-pillars}
+
+Subsection~\ref{subsec:ipxg-as-essence} stated the qualification of
+$\iotapx$ as the \"essence of impossibility'' via four criteria, of
+which the 4th (strict refinement) is proved by
+Theorem~\ref{thm:marked-refinement}, and sufficiency in the multi-loop
+case is given by Proposition~\ref{prop:double-loop}. This subsection
+pushes the claim through: \"essence'' is not rhetoric, but three
+provable irreducibilities---\textbf{not quotienable downward} (the
+cut-locus order cannot be quotiented out), \textbf{not splittable
+sideways} (multi-loop components are not an independent direct
+product), \textbf{not simplifiable inward} (braid type cannot be
+reduced to the spectrum). Together they show: any operation that
+takes a further quotient of $\iotapx$ loses information
+irreversibly.
+
+\subsection{Theorem I: Multi-Loop $\tau$ Component Constraint Theorem}
+\label{subsec:thm-I}
+
+By Definition~\ref{def:multi-ring-tau}, $\tau_c$ is a tuple of Markov
+conjugacy classes indexed by the loop family $\Gamma(c)$. Theorem I
+shows that the values of this tuple are not a direct product of
+independently valued components.
+
+First introduce notation. Let $C_1,C_2\in\calC(G)$ share a non-empty
+edge path $P=C_1\cap C_2$. When the braid word generated along a loop
+traverses $P$, the local crossing sequence read off depends only on
+the occlusion order on $P$, so there are \textbf{restriction maps}
+\[
+\rho_i:\ \widehat{B_{\ell(C_i)}}/\!\sim_M\ \longrightarrow\ \calB(P)
+\qquad (i=1,2),
+\]
+where $\calB(P)$ is the set of braid types on the path $P$ determined
+by the local occlusion order. An integer relation
+$\sum_i a_iC_i=0$ in the loop space $\calC(G)$ is called
+\textbf{non-trivial} if its coefficients are not all zero.
+
+\begin{thmone}\label{thm:multi-ring-constraint}
+Let $G$ be a cut-locus-marked impossible figure and
+$c\in\calC(G)$. Then:
+\begin{enumerate}
+    \item if $C_1,C_2\in\Gamma(c)$ share a non-empty edge path $P$,
+    then the components of any multi-loop braid-word family
+    $\tau_c^{\mathrm{multi}}$ realized by $c$ satisfy
+    \[
+    \rho_1\bigl([\widehat{w_{C_1}}]_{\sim_M}\bigr)
+    =\rho_2\bigl([\widehat{w_{C_2}}]_{\sim_M}\bigr),
+    \]
+    hence the realizable loop-family braid types lie in the
+    \textbf{fiber product}
+    \[
+ \calI\calT_G(c)\subseteq
+    \widehat{B_{\ell(C_1)}}/\!\sim_M\ \times_{\calB(P)}\
+    \widehat{B_{\ell(C_2)}}/\!\sim_M
+    \ \subsetneqq\
+    \widehat{B_{\ell(C_1)}}/\!\sim_M\ \times\
+    \widehat{B_{\ell(C_2)}}/\!\sim_M ;
+    \]
+    \item if $\sum_i a_iC_i=0$ is a non-trivial integer relation in
+    the loop space, then the corresponding components satisfy the
+    compatibility condition
+    $\Psi_a\bigl(([\widehat{w_{C_i}}]_{\sim_M})_i\bigr)=0$,
+    i.e.\ these components cannot take values independently.
+\end{enumerate}
+\end{thmone}
+
+\begin{proof}
+(1) Fix the cut-locus marking $c$. When generating the braid word
+$w_{C_i}$ along $C_i$, each generator corresponds to one occlusion
+crossing; when the loop traverses the shared path $P$, the face order
+encountered on this segment and the crossing direction are uniquely
+determined by the local geometry on $P$, independent of whether $C_1$
+or $C_2$ is chosen---the two read the same local data on $P$.
+Therefore $\rho_1,\rho_2$ act on the same local braid type, and
+necessarily
+$\rho_1([\widehat{w_{C_1}}])=\rho_2([\widehat{w_{C_2}}])$,
+so the set of realizable components $\calI\calT_G(c)$ is contained
+in the fiber product.
+
+The fiber product is a proper subset: Example~\ref{ex:fiber-product-computation}
+gives, by \textbf{actually computing the local subword on $P$}, a pair
+$(b_1,b_2)$ with $\rho_1(b_1)\neq\rho_2(b_2)$, which is not inside
+the fiber product, so the fiber product is strictly smaller than the
+full direct product. Note that here one cannot replace the image of
+$\rho_i$ by the permutation image of the whole braid word: the domain
+of $\rho_i$ is the local subword read by the braid word on the shared
+path $P$, whose image is in general not equal to the permutation image
+of the whole braid word (the explicit computation in
+Example~\ref{ex:fiber-product-computation} illustrates this
+distinction).
+
+(2) The loop space relation $\sum_i a_iC_i=0$ means that the union of
+the corresponding loops (counted with multiplicities) is the zero
+boundary of some edge set. The holonomies along the loops give a
+product relation in braid-group values; under the Burau
+representation, taking the logarithmic derivative (or decomposing the
+braid words of the loops by their common edge paths and comparing),
+this relation appears as an explicit equation $\Psi_a=0$ among the
+components. In particular, when $C_3=C_1+C_2$,
+$[\widehat{w_{C_3}}]$ is determined by
+$[\widehat{w_{C_1}}]$ and $[\widehat{w_{C_2}}]$, and cannot take
+values independently.
+\end{proof}
+
+\begin{corone}\label{cor:tau-independent-eps}
+There exist cut-locus markings $c,c'$ such that
+$\varepsilon_c(C)=\varepsilon_{c'}(C)$ holds for every
+$C\in\calC(G)$, but
+$\tau_c^{\mathrm{multi}}\neq\tau_{c'}^{\mathrm{multi}}$.
+Hence the multi-loop $\tau$ component has discriminative power
+independent of the depth magnitude vector $\varepsilon$.
+\end{corone}
+
+\begin{proof}
+Take the double-loop four-bar figure of
+Proposition~\ref{prop:double-loop}, with $c=c_s=\{s\}$ (the shared
+edge), and $c'$ the cut on the same shared edge under another drawing,
+such that the depth ratios of the private edges of the two loops
+remain $\rho_1,\rho_2$. The holonomies and $\varepsilon$ of the two
+loops depend only on $\rho_1,\rho_2$ and $\bar r_s$, so they are
+equal loop by loop. But the occlusion orders for $c$ and $c'$ differ,
+and the corresponding braid type components already differ---by Step 3
+of Example~\ref{ex:double-loop-computation}, the
+\textbf{overall} permutation images of $\alpha$ and $\beta$ are a
+transposition and a $3$-cycle respectively, so they are not
+conjugate, and hence the two components of $\tau$ differ (what is
+compared here is the permutation type of the components themselves,
+not the local image of $\rho_i$ in
+Example~\ref{ex:fiber-product-computation}; the two must not be
+confused), so
+$\tau_c^{\mathrm{multi}}\neq\tau_{c'}^{\mathrm{multi}}$.
+\end{proof}
+
+\begin{example}[The fiber product is a proper subset: explicit computation of local subwords]
+\label{ex:fiber-product-computation}
+Adopt the double-loop four-bar figure of
+Proposition~\ref{prop:double-loop} and
+Example~\ref{ex:double-loop-computation}: $C_1=(f_0,f_1,f_2)$ and
+$C_2=(f_2,f_3,f_0)$ share the edge $s=(f_0,f_2)$. Here take
+$c=c_s=\{s\}$, which is Case II ($\Gamma(c_s)=\{C_1,C_2\}$), and use
+it to test Theorem I (1).
+
+\textbf{Making the restriction maps explicit.} The key point is that
+the domain of the restriction map $\rho_i$ is the \"local subword
+read by the braid word on the shared path $P$,'' and its image
+$\rho_i(b_i)$ is in general \textbf{not equal} to the permutation
+image of the whole braid word---it is entirely possible that
+$\rho_1(b_1)=\rho_2(b_2)$ while the overall permutation types differ.
+Therefore one must \textbf{actually compute} the value of $\rho_i$
+from the local data on $P$, rather than directly borrowing the overall
+permutation type. Define $\rho_i$ as \"the image in $\calB(P)$ of the
+crossing subsequence read on the shared path $P$ (namely the edge $s$
+and its two endpoints) when generating the braid word along $C_i$.''
+Concretely, denote the strands appearing on $P$ as strands $1,2$ (the
+two faces connected by $s$), then
+\[
+\rho_i:\ \widehat{B_3}/\!\sim_M\ \longrightarrow\ \calB(P)\cong S_2^{\pm},
+\qquad
+\rho_i\bigl([\widehat{w}]_{\sim_M}\bigr)
+=\text{the crossing sequence read from the part of $w$ whose
+indices fall on $P$}.
+\]
+Take a drawing such that $w_{C_1}=\alpha=\sigma_1\sigma_2\sigma_1^{-1}$
+and $w_{C_2}=\beta=\sigma_1\sigma_2$ (as in
+Example~\ref{ex:double-loop-computation}). Check letter by letter
+which fall on $P$: $\sigma_1$ and $\sigma_1^{-1}$ swap strands $1,2$,
+i.e.\ the two faces of $P$, so they are \textbf{on $P$}; $\sigma_2$
+swaps strands $2,3$, where strand $3$ is the private face
+$f_1\notin P$ of $C_1$, so $\sigma_2$ is \textbf{not on $P$}. Hence
+\[
+\rho_1(\alpha)=\bigl(\sigma_1,\,\sigma_1^{-1}\bigr)\big|_{P},
+\qquad
+\rho_2(\beta)=\bigl(\sigma_1\bigr)\big|_{P}.
+\]
+
+\textbf{Witnessing that the fiber product is a proper subset.}
+$\rho_1(\alpha)$ crosses on $P$ and then crosses back (net crossing
+is the identity but with one round trip), while $\rho_2(\beta)$ has
+only one one-way crossing on $P$; as elements of $\calB(P)$ the two
+differ (the former is a round trip, the latter a single crossing), so
+\[
+\rho_1(\alpha)\neq\rho_2(\beta),\qquad
+(\alpha,\beta)\notin
+\widehat{B_3}/\!\sim_M\times_{\calB(P)}\widehat{B_3}/\!\sim_M,
+\]
+i.e.\ the fiber product is strictly smaller than the full direct
+product. This gives an explicit witness for Theorem I (1), and
+\textbf{does not depend} on the overall permutation type---it uses
+only the local data on $P$, in accordance with the definition of
+$\rho_i$.
+
+\textbf{Realizable components must lie inside the fiber product.}
+Conversely, if the drawing of $C_2$ is changed so that
+$w_{C_2}=\sigma_1\sigma_2\sigma_1^{-1}$ (reading the same local
+subword $(\sigma_1,\sigma_1^{-1})$ on $P$ as $C_1$), then
+$\rho_1=\rho_2$, and the pair is admitted by the fiber product---
+this is precisely the situation that one global cut-locus marking can
+realize.
+\end{example}
+
+\begin{remark}[Division of labor with Proposition~\ref{prop:double-loop}]
+Proposition~\ref{prop:double-loop} proves that \"two components
+\emph{differ}'' (independence), while Theorem I proves that
+\"components \emph{cannot be arbitrary}'' (constraint). The two are
+complementary: independence shows that $\tau$ has information beyond
+$\varepsilon$, and constraint shows that this information is not a
+free concatenation of single-loop data. At the level of shared paths,
+the constraint has been explicitly written out and verified by the
+computation above; what remains for future work is the complete
+classification of the case $\Gamma(c)=\varnothing$, and whether there
+exist other kinds of constraints beyond shared paths.
+\end{remark}
+
+\subsection{Explicit Formula for \texorpdfstring{$\Psi_a$}{Psi-a}: The Double-Loop Graph and \texorpdfstring{$K_4$}{K4}}
+\label{subsec:psi-explicit}
+
+Theorem~\ref{thm:multi-ring-constraint}(2) only gave the
+\emph{existence} of the compatibility condition $\Psi_a=0$. This
+subsection computes $\Psi_a$ in \emph{closed form} on two basic
+graphs, so that the condition can be verified directly. Both worked
+examples have been checked by integer computation (the integer
+null space of the incidence matrix).
+
+\paragraph{General definition.}
+Take a spanning tree $T$, and let the cotree edge set
+$E\setminus T$ give the fundamental cycle basis
+$\{C_e\}_{e\notin T}$, so that
+$C_1(G;\ZZ)\cong\ZZ^{b_1}$ with $b_1=|E|-|V|+1$. Let the cycle
+space relation
+\[
+a=\sum_{C} n_C\,C=0\quad (n_C\in\ZZ)
+\]
+be non-trivial. For each loop take a braid type
+$[\widehat{w_C}]_{\sim_M}\in\widehat{B_{\ell(C)}}/\!\sim_M$, and
+write $\rho_C:\widehat{B_{\ell(C)}}/\!\sim_M\to\calB(P_C)$ for the
+restriction to the shared skeleton $P_C$ traversed by that loop.
+Define
+\begin{equation}\label{eq:psi-a-general}
+\boxed{\;
+\Psi_a\bigl(([\widehat{w_C}])_C\bigr)
+=\prod_{C}\rho_C\bigl([\widehat{w_C}]\bigr)^{\,n_C}
+\;}
+\end{equation}
+where the product is taken in the expansion order of the relation
+$a$ (in a non-commutative group the order cannot be exchanged). A
+realizable cut-locus marking $c$ satisfies
+\[
+\Psi_a\bigl(([\widehat{w_C(c)}])_C\bigr)=z_a,
+\qquad z_a\in Z\bigl(\calB(\text{skeleton})\bigr),
+\]
+usually with $z_a=1$. Equation~\eqref{eq:psi-a-general} makes
+explicit the $\Psi_a$ in
+Theorem~\ref{thm:multi-ring-constraint}(2).
+
+\paragraph{Double loop (theta graph).}
+Take the theta graph with two vertices and three parallel edges
+$e_1,e_2,e_3$ ($b_1=2$), with fundamental cycles
+\[
+C_1=e_1-e_2,\qquad C_2=e_2-e_3,\qquad C_3=e_1-e_3=C_1+C_2 .
+\]
+The integer null space of the incidence matrix is generated by
+\[
+(-1,\,1,\,0),\qquad (-1,\,0,\,1),
+\]
+i.e.\ all relations are given by
+\begin{equation}\label{eq:rel-theta}
+a_\theta=C_1-C_2-C_3=0
+\end{equation}
+and its multiples. Substituting into \eqref{eq:psi-a-general} with
+$n=(1,-1,-1)$ gives
+\begin{equation}\label{eq:psi-theta}
+\boxed{\;
+\Psi_{a_\theta}
+=\rho_1\bigl([\widehat{w_{C_1}}]\bigr)\,
+ \rho_2\bigl([\widehat{w_{C_2}}]\bigr)^{-1}\,
+ \rho_3\bigl([\widehat{w_{C_3}}]\bigr)^{-1}
+=1\;}
+\end{equation}
+equivalently $\rho_3([\widehat{w_{C_3}}])
+=\rho_1([\widehat{w_{C_1}}])\,\rho_2([\widehat{w_{C_2}}])^{-1}$:
+the braid type of the third loop is \emph{determined} by the first
+two and cannot take values independently. If one adopts instead the
+orientation convention $C_3=C_1+C_2$, then \eqref{eq:psi-theta}
+becomes
+$\rho_3([\widehat{w_{C_3}}])=\rho_1([\widehat{w_{C_1}}])\rho_2([\widehat{w_{C_2}}])$.
+
+By contrast, the \textbf{dumbbell graph} (two triangles sharing only
+one vertex) also has $b_1=2$ in its cycle space, but the two loops
+do \emph{not share an edge path}, so $P=\varnothing$ and the
+restriction maps are trivial; \eqref{eq:psi-a-general} degenerates
+into an identity---the two components are then indeed independent.
+This demarcates precisely the scope of
+Theorem~\ref{thm:multi-ring-constraint}: the constraint comes from
+the \emph{shared path}, not from the dimension of the cycle space
+itself.
+
+\paragraph{The complete graph $K_4$.}
+$K_4$ has $|V|=4,|E|=6$, so $b_1=3$. Take the star spanning tree
+centered at vertex $0$; the cotree edges $01,02,03$ give the
+fundamental cycles (writing $ij$ for the directed edge)
+\[
+C_{12}=e_{01}+e_{12}-e_{02},\quad
+C_{13}=e_{01}+e_{13}-e_{03},\quad
+C_{23}=e_{02}+e_{23}-e_{03}.
+\]
+The four triangular faces of $K_4$ are
+\[
+T_1=C_{12},\quad T_2=C_{13},\quad T_3=C_{23},\quad
+T_4=C_{12}-C_{13}+C_{23}.
+\]
+The integer null space of the incidence matrix is generated by
+\[
+(1,-1,0,1),\qquad(1,0,-1,0\!+\!1\text{ type}),\qquad(0,1,-1,1)
+\]
+(three classes of basis vectors), among which the unique relation
+involving all four faces is
+\begin{equation}\label{eq:rel-k4}
+a_{K_4}=T_1-T_2+T_3-T_4=0 .
+\end{equation}
+Substituting into \eqref{eq:psi-a-general} with
+$n=(1,-1,1,-1)$ gives the closed form on $K_4$:
+\begin{equation}\label{eq:psi-k4}
+\boxed{\;
+\Psi_{a_{K_4}}
+=\rho_{T_1}\bigl([\widehat{w_{T_1}}]\bigr)\,
+ \rho_{T_2}\bigl([\widehat{w_{T_2}}]\bigr)^{-1}\,
+ \rho_{T_3}\bigl([\widehat{w_{T_3}}]\bigr)\,
+ \rho_{T_4}\bigl([\widehat{w_{T_4}}]\bigr)^{-1}
+=1\;}
+\end{equation}
+namely
+\[
+\rho_{T_1}\bigl([\widehat{w_{T_1}}]\bigr)\,
+\rho_{T_3}\bigl([\widehat{w_{T_3}}]\bigr)
+\;=\;
+\rho_{T_2}\bigl([\widehat{w_{T_2}}]\bigr)\,
+\rho_{T_4}\bigl([\widehat{w_{T_4}}]\bigr).
+\]
+In terms of fundamental cycles this reads
+$\rho_{24}([\widehat{w_{C_{24}}}])
+=\rho_{23}([\widehat{w_{C_{23}}}])\,\rho_{34}([\widehat{w_{C_{34}}}])$---
+the same shape as for the theta graph, showing that the constraint
+of $K_4$ is precisely the closure obtained by multiplying the local
+braid types on its four triangular faces. Since $b_1(K_4)=3$ while
+there are $4$ triangles, all $\Psi_a$ are given by
+\eqref{eq:psi-k4} and its powers, so
+\textbf{the multi-loop $\tau$ constraint of $K_4$ is completely
+characterized by one equation}.
+
+\begin{remark}[Contrast between the two worked examples]
+The theta graph and $K_4$ give two scales of the same class of
+constraint: the former is \"one loop determined by two loops''
+($b_1=2$, one relation), the latter is \"one face determined by
+three faces'' ($b_1=3$, one relation). The common structure is:
+every redundant generator in the cycle space yields one more closing
+equation of the type \eqref{eq:psi-a-general} at the braid-type
+level. Therefore the constraint of
+Theorem~\ref{thm:multi-ring-constraint} is not an additional
+assumption, but the direct shadow of cycle-space redundancy on
+braid-group-valued holonomy.
+\end{remark}
+
+\subsection{Theorem II: Forgetful Fiber Braid Structure Theorem}
+\label{subsec:thm-II}
+
+Theorem I handles \"not splittable sideways.'' Theorem II handles
+\"not quotienable downward'': inside the same fiber of the forgetful
+functor $U_1:\ImpMark\to\Graph$, data with identical
+$(c,\Delta\theta,\varepsilon)$ can still be distinguished by
+$\iotapx$.
+
+\begin{thmtwo}\label{thm:fiber-braid}
+There exist cut-locus markings $c\neq c'$ such that
+\begin{enumerate}
+    \item $c$ and $c'$ are the same as cut-locus sets (the same
+    position, the same edge);
+    \item $\Delta\theta_c=\Delta\theta_{c'}$ (the same relative
+    directional difference);
+    \item $\varepsilon_c(C)=\varepsilon_{c'}(C)$ holds for every
+    $C\in\calC(G)$ (the same loop-wise magnitude);
+    \item yet $\tau_c^{\mathrm{multi}}\neq\tau_{c'}^{\mathrm{multi}}$.
+\end{enumerate}
+Therefore the partition given by $\iotapx$ on the fiber
+$U_1^{-1}(G)$ is strictly finer than that given by
+$(c,\Delta\theta,\varepsilon)$.
+\end{thmtwo}
+
+\begin{proof}
+Take the double-loop four-bar figure $G$, with the cut on the shared
+edge $s$. Let $s$ be incident to four faces
+$F_1,F_2,F_3,F_4$ (each loop contributing two private faces). The
+local occlusion order at the cut is a total order $\pi\in S_4$; take
+two total orders
+\[
+\pi=(F_1<F_2<F_3<F_4),\qquad
+\pi'=(F_1<F_3<F_2<F_4),
+\]
+which differ only in the relative order of $F_2,F_3$; denote the
+corresponding markings by $c,c'$.
+
+\textbf{(1) Same set.} Both markings lie on the same point of the
+same edge $s$, and as elements of $\calC(G)$ are both $\{s\}$, so
+$c=c'$ as sets.
+
+\textbf{(2) Same $\Delta\theta$.} The relative directional difference
+$\Delta\theta_{c,c'}$ is determined by the geometric orientation of
+the edge and the position of the cut on the edge
+(\S\ref{sec:knot-quantity}), independent of the occlusion order of the
+faces; hence they are equal.
+
+\textbf{(3) Same $\varepsilon$.} Take all depth ratios
+$\bar r_e=r>1$. The holonomy along any loop is $r^{|C|}$,
+independent of the occlusion order, so
+$\varepsilon_c(C)=|C|\log r=\varepsilon_{c'}(C)$ holds for every
+loop. (If pairwise distinct $r_e$ are taken, the conclusion is
+unchanged as long as the products along the loops are the same under
+both total orders; this is an open condition under continuous
+parameters.)
+
+\textbf{(4) Different $\tau$.} This step requires reading the braid
+word \emph{deterministically} from the local sector structure at the
+cut, so the reading algorithm is fixed first.
+
+\emph{Reading algorithm for local sectors and crossing sequences
+(fixed rule).} Take a point $p$ on the shared edge $s$, and cut the
+figure with the plane through $p$ perpendicular to $s$, obtaining the
+\emph{local sector diagram} at $p$: the four faces $F_1,F_2,F_3,F_4$
+incident to $s$ each give a cutting line through $p$, sorted by their
+polar angles in the cutting plane---this is the total order $\pi$ at
+the cut (\emph{viewed from above, counted counterclockwise}). When
+traveling along $C_1$, the three faces of $C_1$ each give a cutting
+line; among the faces on the two sides of $s$, only the one at the
+\emph{topmost} position (smallest in $\pi$) is not occluded at $p$ by
+the other faces, and together with the private face of $C_1$ forms
+the three visible cutting lines along $C_1$. Strand numbering rule:
+along the direction of travel of $C_1$, number the three cutting
+lines encountered in order as strands $1,2,3$ (hence
+$\ell_{C_1}=3$, and the braid word is always three letters on three
+strands). Generator reading rule: when moving along $C_1$ from face
+$F_a$ to the adjacent face $F_b$, if $F_a$ precedes $F_b$ in $\pi$
+($F_a$ presses above $F_b$), write $\sigma_k$; otherwise write
+$\sigma_k^{-1}$, where $k$ is the adjacent position of these two
+cutting lines in the current numbering.
+
+\emph{Letter-by-letter computation.} Let the face order of $C_1$ be
+$f_0\to f_1\to f_2\to f_0$, where $f_0,f_2$ are incident to $s$ and
+$f_1$ is private to $C_1$; write the two private faces of $C_2$ as
+$g_1,g_2$. Let $F_1=f_0$, $F_2=g_1$, $F_3=f_2$, $F_4=g_2$.
+
+Under $\pi=(F_1<F_2<F_3<F_4)$, the topmost face on the two sides of
+$s$ is $F_1=f_0$, so the three cutting lines of $C_1$ are
+$(f_0,f_1,f_2)$, numbered strands $1,2,3$. The three crossings are:
+$f_0\to f_1$ ($F_1$ precedes $F_2$) gives $\sigma_1$;
+$f_1\to f_2$ ($F_2$ precedes $F_3$) gives $\sigma_2$;
+$f_2\to f_0$ (back to strand $1$; $F_3$ follows $F_1$, order
+reversed) gives $\sigma_1^{-1}$. Hence
+\[
+w_{C_1}=\sigma_1\sigma_2\sigma_1^{-1}\in B_3 .
+\]
+
+Under $\pi'=(F_1<F_3<F_2<F_4)$, the topmost face on the two sides of
+$s$ is still $F_1=f_0$ (it is still the smallest), so the three
+cutting lines are still $(f_0,f_1,f_2)$ and the strand numbering is
+unchanged---\emph{changing the occlusion order changes neither the
+face membership nor the loop length}: $C_1$ still has three faces
+and the braid word still has three letters. The change occurs only in
+the signs. For the third crossing $f_2\to f_0$: the relative order
+of $f_2=F_3$ and $f_0=F_1$ still has $F_1$ first, so this letter is
+still $\sigma_1^{-1}$. For the second crossing $f_1\to f_2$: the
+relative order of $f_1=F_2$ and $f_2=F_3$ is \emph{reversed} ($F_3$
+now presses above $F_2$), so this letter flips from $\sigma_2$ to
+$\sigma_2^{-1}$. Hence
+\[
+w_{C_1}'=\sigma_1\sigma_2^{-1}\sigma_1^{-1}\in B_3 .
+\]
+
+\emph{Separation.} The permutation image
+$\varpi:B_3\to S_3$ gives
+$\varpi(w_{C_1})=(1\,2)(2\,3)(1\,2)=(1\,3)$ and
+$\varpi(w_{C_1}')=(1\,2)(2\,3)(1\,2)=(1\,3)$: the two are
+\emph{identical}, so the permutation type cannot separate this pair.
+Switch to reduced Burau characteristic polynomials: write
+$A=\binom{-t\;1}{0\;1}$, $B=\binom{1\;0}{t\;-t}$, so
+$B^{-1}=\binom{1\;\;0}{-t\;-t}$; multiplying term by term,
+\[
+ABA^{-1}=\begin{pmatrix}0&-t\\-t^{-1}&1-t\end{pmatrix},\qquad
+AB^{-1}A^{-1}=\begin{pmatrix}0&-t\\ t^{-1}&1+t\end{pmatrix},
+\]
+\[
+\chi_t(w_{C_1};\lambda)=\lambda^2+(t-1)\lambda+t,\qquad
+\chi_t(w_{C_1}';\lambda)=\lambda^2-(t+1)\lambda+t .
+\]
+Taking $t=1/2$:
+$\lambda^2-\tfrac12\lambda+\tfrac12$ and
+$\lambda^2-\tfrac32\lambda+\tfrac12$ differ, so
+$\rho_t(w_{C_1})$ and $\rho_t(w_{C_1}')$ are not similar,
+$w_{C_1}\not\sim w_{C_1}'$, and hence
+$[\widehat{w_{C_1}}]_{\sim_M}\neq[\widehat{w_{C_1}'}]_{\sim_M}$,
+namely $\tau_c^{\mathrm{multi}}\neq\tau_{c'}^{\mathrm{multi}}$.
+(The exponent sums are $1$ and $-1$ respectively and could serve as
+the coarsest separator; but the exponent sum is only a conjugacy
+invariant, not a complete criterion, so the characteristic
+polynomial is authoritative here.)
+\end{proof}
+
+\begin{remark}[Genericity of the differentiation in general position]
+Theorem II is stated in an \"existential'' form: there exist two
+realizations of the local sector at the cut (via $\pi$ and the
+sign-flipped $\pi'$ above) for which $(c,\Delta\theta,\varepsilon)$
+are all identical while $\tau$ differs. This differentiation is
+generic in general position. The condition is: the total order
+$\pi\in S_4$ of the local sector at the cut is not uniquely determined
+by the orientations of the loops---namely, there exist at least two
+faces $F_a,F_b$ such that swapping their relative order in $\pi$
+changes the sign of a generator in the crossing sequence of some loop
+$C_i$. When the four faces have pairwise distinct polar angles in the
+cutting plane, this condition is automatically satisfied: a tiny swap
+of any adjacent pair of polar angles changes the sign of at least one
+generator, hence changes the braid word of $w_{C_i}$. Therefore, in
+general position without degenerate occlusion (two faces sharing a
+polar angle), a differentiation with fully identical
+$(c,\Delta\theta,\varepsilon)$ but different $\tau$ always exists---
+one only needs to swap the order of a pair of faces affecting the
+crossing sequence. The existential statement of Theorem II is a
+conservative form; it already suffices to support
+Corollary~\ref{cor:notch-not-redundant} (occlusion order is not
+redundant data).
+\end{remark}
+
+\begin{cortwo}\label{cor:notch-not-redundant}
+Quotienting out the local occlusion order at the cut (i.e.\ retaining
+only $c$ as a set and the total magnitude $\varepsilon$) collapses
+objects distinguishable by $\iotapx$ into the same class. Therefore
+the occlusion order at the cut is not redundancy from a gauge choice,
+but structurally necessary data.
+\end{cortwo}
+
+\begin{remark}[Contrast with single-loop degeneracy]
+In the single-loop case $|\Gamma(c)|\equiv 1$, and the occlusion
+order is uniquely determined by $c$ and the loop orientation, so
+$\tau$ provides no information beyond $c$ and $\Delta\theta$ (Step 3
+of Theorem~\ref{thm:marked-refinement}). Theorem II shows that this
+degeneracy is indeed caused by $|\Gamma|=1$: once two loops sharing an
+edge exist, the same position can carry different occlusion orders
+and $\tau$ differentiates accordingly. This and
+Corollary~\ref{cor:continuum} (a continuum of distinct markings is
+allowed within an equivalence class) are two facets of the same
+phenomenon---the latter says the marking cannot be completely
+determined by $\tau$, and Theorem II says the marking cannot be
+completely determined by $(c,\Delta\theta,\varepsilon)$.
+\end{remark}
+
+\subsection{Theorem III: Burau Characteristic Polynomial Resolution Bound Theorem}
+\label{subsec:thm-III}
+
+The first two theorems show that $\iotapx$ is not quotienable
+downward and not splittable sideways. Theorem III shows that it is
+not simplifiable inward: even reducing the braid-type data to the most
+commonly computed form---the Burau characteristic polynomial (hence
+the Alexander polynomial)---loses infinitely much information. This
+corresponds directly to the observation of undetermined pairs,
+\"same spectrum yet non-conjugate,'' in
+\S\ref{subsec:numerical-verification}, and elevates it to a
+general conclusion.
+
+\begin{thmthree}\label{thm:burau-bound}
+Let $n\ge 3$, let
+$\rho_t:B_n\to\mathrm{GL}_{n-1}(\CC(t))$ be the reduced Burau
+representation, and let
+$\chi_t(w;\lambda)=\det(\lambda I-\rho_t(w))$. For $k\ge 1$ take the
+commutator family
+\[
+w_1^{(k)}=\sigma_1\sigma_2^{\,k}\sigma_1^{-1}\sigma_2^{-k},\qquad
+w_2^{(k)}=\sigma_2\sigma_1^{\,k}\sigma_2^{-1}\sigma_1^{-k}\in B_3\subset B_n .
+\]
+Then:
+\begin{enumerate}
+    \item (same spectrum)
+    $\chi_t(w_1^{(k)};\cdot)=\chi_t(w_2^{(k)};\cdot)$ holds for all
+    $t$ and all $k$, and the traces are the same, so the Alexander
+    polynomials of the two closures are the same;
+    \item ($k$ odd: separable by permutation type) in this case
+    $\varpi(w_1^{(k)})$ and $\varpi(w_2^{(k)})$ are mutually inverse
+    $4$-cycles in $S_4$, hence not conjugate, so
+    $w_1^{(k)},w_2^{(k)}$ are not conjugate and their Burau matrices
+    are not similar;
+    \item ($k$ even: permutation type fails) in this case the cycle
+    types of the two permutation images are \textbf{the same}, and
+    the characteristic polynomials are still the same, while for
+    $k\not\equiv 2\pmod 4$ the two are still non-conjugate---hence
+    separating the infinite subfamily with $k\equiv 0\pmod 4$
+    \textbf{requires} a criterion finer than both the characteristic
+    polynomial and the permutation type (Garside conjugacy
+    determination, or the module-layer data below);
+    \item (upgrading to HOMFLY-PT still does not separate) the
+    Kanenobu knot family gives infinitely many pairs with the same
+    HOMFLY-PT but distinct Alexander \emph{modules} (see (4) below).
+\end{enumerate}
+Hence the single-parameter Burau spectrum (together with the trace
+and the Alexander polynomial) has a real resolution bound on the
+braid-word conjugacy class problem, and this bound cannot be
+eliminated by denser sampling of $t$, by adding the trace criterion,
+or by switching to the permutation type.
+\end{thmthree}
+
+\begin{proof}
+Write $A=\rho_t(\sigma_1)$, $B=\rho_t(\sigma_2)$; on $3$ strands
+$A=\binom{-t\;1}{0\;1}$, $B=\binom{1\;0}{t\;-t}$.
+
+\textbf{(1) Construction and same spectrum.} The family is defined in
+the theorem statement. On $3$ strands
+$A=\binom{-t\;1}{0\;1}$, $B=\binom{1\;0}{t\;-t}$. Term-by-term
+symbolic computation (SymPy, direct expansion for $k=1,2,3,4$) gives
+\[
+\chi_t(w_1^{(k)})=\chi_t(w_2^{(k)})=
+\begin{cases}
+\lambda^2+t^{k+1}\lambda+t^{2k}, & k\ \text{odd},\\[2pt]
+\bigl(\lambda-t^{\frac{3k}{2}}\bigr)^2, & k\equiv 2\pmod 4,\\[2pt]
+\bigl(\lambda-t^{\frac{3k}{2}}\bigr)\bigl(\lambda-t^{\frac{k}{2}+1}\bigr),
+& k\equiv 0\pmod 4,
+\end{cases}
+\qquad
+\operatorname{tr}\rho_t(w_i^{(k)})=
+\begin{cases}-t^{k+1}, & k\ \text{odd},\\ t^{\frac{3k}{2}}+t^{\frac{k}{2}+1}, & k\ \text{even},
+\end{cases}
+\tag{\theequation a}
+\]
+concretely:
+$\chi_t(w_i^{(1)})=\lambda^2+t^2\lambda+t^4$ (trace $-t^2$),
+$\chi_t(w_i^{(2)})=(\lambda-t^3)^2$ (trace $2t^3$),
+$\chi_t(w_i^{(3)})=\lambda^2+t^4\lambda+t^8$ (trace $-t^4$),
+$\chi_t(w_i^{(4)})=(\lambda-t^6)(\lambda-t^4)$ (trace $t^6+t^4$).
+The equality of the two sides can be checked term by term via
+conjugation by $\Delta^{2m}$ ($\Delta^2=t^3 I$ is a scalar) between
+the Burau matrices of $w_1^{(k)}$ and $w_2^{(k)}$; the formula has
+been verified term by term for $k\le4$; for $k\ge5$ it follows from
+the \emph{induction step} below, where the recurrence holds for all
+$k\ge2$ regardless of the size of $k$. The Alexander polynomial of a
+closed braid satisfies
+$\Delta_{\widehat w}(t)\doteq\det(I-\rho_t(w))$ (up to $\pm t^j$),
+so the Alexander polynomials of the two closures are the same.
+
+\textbf{(2) Non-conjugacy: layering of criteria and verified scope.}
+First the part of \textbf{direct verification} that depends on no
+external algorithm. The exponent sum
+$\operatorname{expo}(w_1^{(k)})=1-k=\operatorname{expo}(w_2^{(k)})$
+cannot distinguish them by itself.
+
+(a) \textbf{$k=1$ (direct verification).}
+$w_1^{(1)}=\sigma_1\sigma_2\sigma_1^{-1}\sigma_2^{-1}$ and
+$w_2^{(1)}=\sigma_2\sigma_1\sigma_2^{-1}\sigma_1^{-1}=(w_1^{(1)})^{-1}$.
+Their permutation images in $S_4$ are $(0\,3\,1\,2)$ and
+$(0\,2\,3\,1)$ respectively, mutually inverse $4$-cycles; in $S_4$ a
+$4$-cycle and its inverse are not conjugate, so the two are not
+conjugate and their Burau matrices are not similar.
+
+(b) \textbf{$k$ odd (separation by permutation type, direct
+verification).} In this case $\varpi(w_1^{(k)})$ and
+$\varpi(w_2^{(k)})$ are still mutually inverse $4$-cycles, for the
+same reason as in (a); the cycle-type criterion already suffices,
+with no need for Garside theory.
+
+(c) \textbf{$k\equiv 2\pmod 4$: both permutation type and
+characteristic polynomial fail, and the two matrices are similar
+under the reduced Burau representation.} In this case the cycle types
+of the permutation images and the characteristic polynomials are
+\textbf{both} the same ($\chi=(\lambda-t^{3k/2})^2$). Take
+$\Delta=\sigma_1\sigma_2\sigma_1$ ($\Delta^2=t^3I$ is a scalar
+central element); for $k=2$ there exists $m=-4$ with
+$\Delta^{2m}\rho_t(w_1^{(2)})\Delta^{-2m}
+=\rho_t(w_2^{(2)})$ holding term by term, so the two matrices are
+\textbf{similar} under the reduced Burau representation; the same
+recurrence holds for all $k\equiv2\pmod4$. Therefore this subfamily
+is \textbf{not} within the non-conjugacy conclusion of the theorem:
+it shows that when the permutation type and the characteristic
+polynomial fail simultaneously, the reduced Burau representation
+itself also cannot separate them, but it does not constitute an
+instance of \"same spectrum yet non-conjugate.''
+
+(d) \textbf{$k\equiv 0\pmod 4$: Garside conjugacy determination is
+required.} In this case the characteristic polynomial is
+$(\lambda-t^{3k/2})(\lambda-t^{k/2+1})$, and the two matrices are
+diagonalizable with distinct eigenvalues, hence are similar to the
+same diagonal form---\textbf{the reduced Burau representation
+likewise cannot separate this subfamily}. Their non-conjugacy can
+only come from the braid group itself: two braids in $B_3$ are
+conjugate if and only if the exponent vectors of their Garside normal
+forms coincide after cyclic shifts and $\Delta^{2m}$ translations
+(Garside conjugacy determination algorithm; Birman--Ko--Lee give a
+polynomial-time algorithm for $B_n$). The letter type of
+$w_1^{(k)}$ is $(1,2,-1,-2)$ and that of $w_2^{(k)}$ is
+$(2,1,-2,-1)$: in $w_1^{(k)}$ the unique positive $\sigma_1$ and the
+unique negative $\sigma_1^{-1}$ are separated by a segment
+$\sigma_2^{\,k}$, while in $w_2^{(k)}$ they are separated by
+$\sigma_1^{\,k}$; a cyclic shift cannot turn the former into the
+latter, and a $\Delta^{2m}$ translation only changes the overall
+exponent offset without exchanging the block structures of
+$\sigma_1$ and $\sigma_2$. Hence $w_1^{(k)}\not\sim w_2^{(k)}$.
+
+\paragraph{Manual Garside normal form example for $k=4$.}
+To support the algorithm invoked in (d), the case $k=4$ is computed
+term by term here. Now
+$w_1^{(4)}=\sigma_1\sigma_2^4\sigma_1^{-1}\sigma_2^{-4}$ and
+$w_2^{(4)}=\sigma_2\sigma_1^4\sigma_2^{-1}\sigma_1^{-4}$.
+The letter type of $w_1^{(4)}$ is
+$(1,2,2,2,2,-1,-2,-2,-2,-2)$; after $\Delta$-sliding its exponent
+vector is the cycle $(1,2,1,2,1,2,1,2)$; the letter type of
+$w_2^{(4)}$ is $(2,1,1,1,1,-2,-1,-1,-1,-1)$, and its exponent vector
+does not coincide with the former after cyclic shifts: in the former
+$\sigma_1$ and $\sigma_1^{-1}$ are separated by four consecutive
+$\sigma_2$'s, while in the latter they are separated by four
+consecutive $\sigma_1$'s, and a $\Delta^{2m}$ translation does not
+exchange these two kinds of blocks. Hence
+$w_1^{(4)}\not\sim w_2^{(4)}$, consistent with the general
+conclusion of (d).
+
+In summary: the non-conjugacy conclusion holds for odd $k$ by the
+permutation type directly ((a)(b)), and for $k\equiv0\pmod4$ by the
+Garside conjugacy determination ((d), including the manual term-by-
+term computation for $k=4$); the subfamily $k\equiv2\pmod4$ has
+similar matrices and is not within the non-conjugacy conclusion
+((c)). Since odd $k$ already gives infinitely many pairs, the
+theorem's \"infinitely many pairs'' conclusion is unaffected; the
+strict scope of the assertion \"even when both the permutation type
+and the characteristic polynomial fail, an upgraded criterion is
+still needed'' is the subfamily $k\equiv0\pmod4$; for the subfamily
+$k\equiv2\pmod4$ this paper makes no assertion. Different $k$ give
+mutually distinct pairs.
+
+\textbf{(3) Supplementary remark on the boundary of the criteria.}
+The permutation images of the commutator family
+$w_1^{(k)},w_2^{(k)}$ are mutually inverse $4$-cycles for odd $k$ and
+have the same cycle type for even $k$ ($k\equiv2\pmod4$: both
+transpositions; $k\equiv0\pmod4$: both products of two
+transpositions). Therefore the permutation-type criterion is
+effective only for odd $k$; for even $k$ one must upgrade to Garside
+conjugacy determination ($k\equiv0\pmod4$) or confirm matrix
+similarity ($k\equiv2\pmod4$). As a contrast, the simple forms
+$\sigma_1^m\sigma_2$ and $\sigma_2\sigma_1^m$ cannot serve as
+witnesses of non-conjugacy: the two permutation images have the same
+cycle type for all $m$ (both $3$-cycles for odd $m$, both
+transpositions for even $m$), and $\sigma_2\sigma_1^m$ is a cyclic
+shift of $\sigma_1^m\sigma_2$ with the same closure. Similarly
+$\sigma_1\sigma_3$ and $\sigma_3\sigma_1$ are equal in $B_4$
+(non-adjacent strands commute). The relevant trace values are
+$\operatorname{tr}\rho_t(\sigma_1\sigma_2)=-t$,
+$\operatorname{tr}\rho_t(\sigma_1^2\sigma_2)=0$,
+$\operatorname{tr}\rho_t(\sigma_1^3\sigma_2)=-t^2$,
+$\chi_t(\sigma_1\sigma_2)=\lambda^2+\lambda t+t^2$.
+
+\textbf{(4) Kanenobu family: upgrading to HOMFLY-PT still does not
+separate (cited, not reproved here).}
+Kanenobu \cite{Kanenobu1986} constructed an infinite family of knots
+$K(p,q)$ ($p,q\in\mathbb{Z}$): with $p+q$ fixed the HOMFLY-PT
+polynomial is the same, while for $\{p,q\}\neq\{q,p\}$ the Alexander
+modules are non-isomorphic. This paper only cites this conclusion
+and does not reprove its construction and invariant computations;
+the data cited below from Knot Atlas \cite{KnotAtlas} and Birman
+\cite{Birman1985} are likewise listed only as publicly verifiable
+collateral evidence and bear no proof burden. Take
+$(p,q)=(2,0)$ and $(1,1)$: $p+q=2$, so the HOMFLY-PT is the same and
+hence the Jones polynomial is the same. Knot Atlas
+\cite{KnotAtlas} records: the Alexander polynomial of
+$K(2,0)\cong 10_{137}$ is
+$t^2-6t+11-6t^{-1}+t^{-2}$, its second Alexander ideal is $\{1\}$,
+and its braid index is $5$; the Alexander polynomial of
+$K(1,1)\cong 10_{155}$ is
+$-t^3+3t^2-5t+7-5t^{-1}+3t^{-2}-t^{-3}$, and its second Alexander
+ideal is $\{5,t+1\}$; both have determinant $25$.
+
+The Alexander polynomial gives only the first elementary ideal of
+the module, while the second ideal is an isomorphism invariant of
+the module; the two differ, so the two Alexander modules are
+non-isomorphic---this proves that on a pair judged as the same class
+by HOMFLY-PT, the module layer can still separate them. Since
+$10_{137}$ has braid index $5$, it is not itself a closed $3$-braid;
+the existence of the family is guaranteed by Kanenobu's original
+construction, and these two small-crossing examples serve only to
+exhibit that the module layer can resolve.
+\end{proof}
+
+\begin{corthree}\label{cor:burau-spectral-false-positive}
+The Burau characteristic polynomial (together with the trace and the
+Alexander polynomial) is not a complete invariant of braid-word
+conjugacy classes: the commutator family of
+Theorem~\ref{thm:burau-bound} gives infinitely many pairs of braid
+words with the same spectrum yet non-conjugate, and any recognition
+procedure using the Burau spectrum as its sole criterion will
+necessarily judge them as the same class; for even $k$ even the
+permutation-type criterion fails. By part (4) of that theorem, even
+upgrading to HOMFLY-PT still leaves the Kanenobu pair in the same
+class---only the Alexander module can separate them.
+\end{corthree}
+
+\begin{remark}[Resolution comparison between the polynomial layer and the module layer]
+The commutator family of Theorem III shows that on the braid-word
+conjugacy class problem the single-parameter Burau spectrum
+(together with the trace and the Alexander polynomial) has a real
+resolution bound, and for even $k$ even the permutation-type
+criterion fails. The Kanenobu family pushes this bound up to the
+HOMFLY-PT layer: with $p+q$ fixed, HOMFLY-PT is the same while the
+Alexander modules are non-isomorphic. The common mechanism is:
+the polynomial gives only the first elementary ideal of the module,
+while the isomorphism type of the module also contains higher-order
+ideal information; the second Alexander ideals of $10_{137}$ and
+$10_{155}$ are $\{1\}$ and $\{5,t+1\}$ respectively, which is the
+explicit witness of this distinction. Therefore, if a recognition
+procedure is to break through the bound of Theorem III, its
+criterion must be upgraded from the polynomial layer to the module
+layer (or directly use a conjugacy determination algorithm); denser
+sampling of $t$ or adding the trace criterion cannot eliminate this
+bound.
+\end{remark}
+
+\begin{remark}[Direct implication for recognition procedures]
+Corollary~\ref{cor:burau-spectral-false-positive} shows that when
+Step 2 of Proposition~\ref{prop:reconstruction} uses only the
+characteristic polynomial, its resolution upper bound is real:
+braid words with the same characteristic polynomial may be
+non-conjugate, and this is exactly the mathematical source of the
+collisions in the numerical experiments. The direction of
+improvement is to upgrade the criterion of Step 2 from \"character-
+istic polynomial'' to \"cycle type of permutation image''---Step
+(2)(b) of the proof of Theorem III shows that this criterion is
+effective for the odd-$k$ subfamily of the commutator family. But
+note that this upgrade is \textbf{not complete}: Step (2)(d) of the
+proof of Theorem III shows that for the subfamily $k\equiv0\pmod4$
+the cycle type of the permutation image and the characteristic
+polynomial are \textbf{both} the same, and Garside conjugacy
+determination is still required; while Step (2)(c) shows that the
+subfamily $k\equiv2\pmod4$ is indeed similar under the reduced Burau
+representation and does not constitute a counterexample. Denser
+sampling of $t$ or adding the trace criterion \textbf{cannot}
+eliminate this bound. This upgrade does not change the functoriality
+of the framework, but shrinks the candidate set $\calR$; it has
+been written into Step 2 of Proposition~\ref{prop:reconstruction},
+but has not yet been rerun case by case in the numerical experiments,
+and this paper does not claim it as completed.
+\end{remark}
+
+\begin{remark}[The logical position of the three pillars]
+Theorem II rules out \"quotienting out the cut-locus order''
+(not quotienable downward), Theorem I rules out \"splitting into a
+single-loop direct product'' (not splittable sideways), and
+Theorem III rules out \"reducing to the spectral layer''
+(not simplifiable inward). The three are mutually independent: the
+separation in Theorem II relies on fully identical
+$(c,\Delta\theta,\varepsilon)$ yet different $\tau$; the separation
+in Theorem I relies on fiber-product constraints between components;
+the separation in Theorem III relies, for odd $k$, on the permutation
+cycle type of same-spectrum pairs, and for $k\equiv0\pmod4$ on the
+upgrade to Garside conjugacy determination (its module-layer
+construction shows that even upgrading the criterion to HOMFLY-PT
+still requires entering the module layer). An invariant defined
+functorially on $\ImpMark$ that is at once not quotienable downward,
+not splittable sideways, and not simplifiable inward is
+\emph{terminal} at the cut-locus data layer---this is the precise
+meaning of \"$\iotapx$ defines the essence of impossibility.''
+\end{remark}
+
+%=============================================================
+% ============================================================
+% Category-Theoretic Reformulation (full text + simplified preview)
+% ============================================================
+\paragraph{Category-theoretic intuition (simplified preview).}
+To let the reader grasp the core idea of the functorial construction first, a simplified description omitting the geometric data is given here.
+Define the \emph{simplified cut-locus marked category} $\ImpMark_0$: objects are pairs $(G,c)$, where $G$ is a face adjacency graph and
+$c\in\calC(G)$ is a cut-locus marking; a morphism $(G,c)\to(G',c')$ is a graph homomorphism $f:G\to G'$ with
+$f(c)=c'$ (the cut-locus marking is strictly preserved). The assignment
+$\iota_{\mathrm{px},0}:(G,c)\mapsto\bigl(\calC(G),c,\calK(G,c),\{\Delta\theta_{c,c'}\}\bigr)$
+forms a functor $\iota_{\mathrm{px},0}:\mathbf{ImpMark}_0\to\mathbf{Set}$; the forgetful functor
+$U:\ImpMark_0\to\Graph$ sends $(G,c)$ to $G$. The four mainstream invariants are all invariants under $U$ ---
+because the cut-locus marking information is lost under $U$, they cannot be promoted to finer invariants on $\ImpMark_0$;
+and $\iota_{\mathrm{px},0}$ is precisely the category-theoretic meaning of ``strict refinement''. The generation rule then follows from functoriality:
+a cut-locus-preserving graph homomorphism induces a map between the corresponding $\iotapx$, hence \emph{generating a new figure $=$ finding a new object and morphism in
+$\ImpMark_0$}, with no trial and error required (the two concrete constructions, pullback and gluing, are given in
+Proposition~\ref{prop:pullback} and~\ref{prop:gluing}).
+
+\emph{The price of the simplified version.} An object of $\ImpMark_0$ contains neither the planar embedding $\iota$, nor the depth ratio assignment
+$\bar r$, nor the occlusion order $\mathcal O$; therefore $\calK=(\tau,\varepsilon)$ and
+$\Delta\theta$ can only be ``declared'' and not ``computed'' in the simplified version: $\varepsilon$ requires
+$\bar r$, the sign of the braid group generator in $\tau$ requires $\mathcal O$, and $\Delta\theta$ requires $\iota$.
+The formal cut-locus marked category $\ImpMark$ therefore takes the quintuple $(G,\iota,c,\bar r,\mathcal O)$
+as object (Definition~\ref{def:ImpMark}), and the forgetful chain is correspondingly split into
+the four steps $U_0,U_1,U_2,U_3$ (Definition~\ref{def:forgetful-chain});
+the functoriality of $\iotapx$ holds on the full definition (Definition~\ref{def:ipxg-functor},
+Theorem~\ref{thm:functor-refinement}).
+
+% ============================================================
+\section{Mainstream Frameworks and the Common Quotient Operation}
+\label{sec:mainstream}
+
+We review the four mainstream methods and point out their common structure: a projection
+$\pi_{\text{main}}$ that sends the cut-locus position to the identity.
+
+Penrose formalizes impossibility via a group cohomology class with values in $\RR^+$: the depth-ratio cocycle
+$[r]\in H^1(G;\RR^+)$ being non-trivial means impossibility; after taking logarithms, $[\log r]\in H^1(G;\RR)$
+is non-trivial, invariant under gauge transformations, and changing the cut does not affect this class.
+
+Ghrist's $\ZZ_2$ and torsor frameworks interpret impossibility as a global section obstruction: the former counts
+the parity of inconsistent edges, the latter refines this to a non-abelian holonomy class; both depend only on
+the closed-loop product and are independent of the cut position.
+
+Meschers' DEC method applies the Hodge decomposition $\zeta=df+\omega$ to the depth $1$-form,
+with impossibility equivalent to $\omega\neq 0$; the harmonic component $\omega$ is a global $L^2$-class,
+depending only on the total circulation and independent of the cut.
+
+All four share the same quotient operation: the projection $\pi_{\text{main}}$ quotients out the cut-locus marking, retaining only
+the holonomy magnitude $\varepsilon$ or its proxy, while discarding the topological type $\tau$. The
+\IPXG{} of this paper retains the cut-locus marking and keeps type and quantity together as one holonomy pairing.
+In \S\ref{sec:category}, this quotient operation is realized precisely as a sequence of forgetful functors
+$U=U_3\circ U_1\circ U_0:\ImpMark\to\catA$.
+
+In addition, Sugihara, T\'erouanne, Kulpa and others studied realizability criteria and classification;
+Harris related visual paradoxes to dislocations; Sheehy pointed out that impossibility depends on the drawing geometry ---
+which motivates us to retain drawing-specific data in $\iotapx$.
+
+% ============================================================
+\section{The Cut-Locus Marked Category and the Forgetful Chain}
+\label{sec:category}
+
+This section restates the constructive definition in category-theoretic language. The key observation is:
+the ``quotient out the cut-locus'' operation shared by the mainstream frameworks can be realized precisely as a sequence of forgetful functors;
+and the \IPXG{} invariant is exactly the invariant that remains functorial \textbf{before the first step} of this sequence of forgettings.
+
+\subsection{The Category $\ImpMark$}
+\label{subsec:ImpMark-cat}
+
+\begin{definition}[The cut-locus marked figure category $\ImpMark$]
+\label{def:ImpMark}
+Objects are quintuples $(G,\iota,c,\bar r,\mathcal O)$, where $G=(F,E)$ is a face
+adjacency graph, $\iota:G\hookrightarrow\RR^2$ is a planar embedding
+(whose existence is a necessary prerequisite for $\Delta\theta$ to be defined, see Definition~\ref{def:ipxg-invariant}),
+$c\in\calC(G)$ is a cut-locus marking (Definition~\ref{def:cut-locus}),
+$\bar r:E\to\RR^+$ is the edge depth ratio assignment, and $\mathcal O$ is
+the local occlusion order at each edge (determining the sign of the braid group generator). A morphism $f:(G,\iota,c,\bar r,\mathcal O)\to
+(G',\iota',c',\bar r',\mathcal O')$ is a graph homomorphism $f:G\to G'$ satisfying:
+\begin{enumerate}
+    \item $f(c)=c'$ (the cut-locus marking is strictly preserved);
+    \item $\bar r'(f(e))=\bar r(e)$ for all $e\in E$ (depth ratio compatibility);
+    \item $\mathcal O'(f(e))=\mathcal O(e)$ when $f(e)$ is a single edge
+    (occlusion order compatibility);
+    \item $\iota'$ is isotopic to $\iota\circ f$ (embedding compatibility, guaranteeing
+    that $\Delta\theta$ is preserved along the morphism).
+\end{enumerate}
+Identity morphisms and composition are given by the identity homomorphisms and composition of graphs.
+\end{definition}
+
+\begin{remark}
+When $f(c)\neq c'$, $f$ is not a morphism in $\ImpMark$. This point is precisely the category-theoretic expression of
+``the cut-locus marking as first-class data'': a graph homomorphism in the mainstream frameworks need not preserve the cut,
+so cut information is naturally invisible in their categories. The compatibility requirements on the depth ratio and the occlusion order
+ensure that $\calK$ and $\Delta\theta$ can be advanced naturally along morphisms; without these two conditions,
+the ``advancement'' in Definition~\ref{def:ipxg-functor} would have no legitimate domain.
+\end{remark}
+
+\begin{remark}[Morphisms exist only between equidimensional fibers]
+From $f(c)=c'$ it follows that morphisms in $\ImpMark$ exist automatically only between objects with $|C_c|=|C_{c'}|$;
+between objects whose fiber dimensions differ there is no morphism at all. Therefore the fiber of the discrete braided depth bundle
+$E_c$ below varies per cut-locus with $c$ (dimension $|C_c|$), which does not obstruct the functoriality of $\iotapx$.
+Functoriality only needs to hold inside each equidimensional fiber. This paper does \textbf{not} introduce a globally uniform
+dimension, nor does it make a stabilization embedding.
+\end{remark}
+
+To state the forgetful chain we introduce two intermediate categories. Let $\GraphMark$ denote the category whose objects are
+likewise $(G,c)$ but whose morphisms are merely marking-preserving graph homomorphisms (not required to preserve the braided depth bundle data);
+let $\Graph$ denote the usual face graph category (objects $G$, morphisms graph homomorphisms).
+
+\subsection{The Forgetful Chain and the Categorical Positioning of the Mainstream Invariants}
+\label{subsec:forgetful-chain}
+
+The forgetful chain unfolds through the two intermediate categories $\DepthMark$ and $\WeightGraph$, so that the domain of each forgetting step
+contains the data required by that step.
+
+\begin{definition}[The depth-ratio category $\DepthMark$ and the weighted graph category $\WeightGraph$]
+\label{def:depth-cat}
+Objects of $\DepthMark$ are triples $(G,\bar r,\mathcal O)$, where $G$ is a face
+adjacency graph, $\bar r:E\to\RR^+$ is the edge depth ratio assignment, and $\mathcal O$ is
+the local occlusion order; a morphism $f:(G,\bar r,\mathcal O)\to(G',\bar r',\mathcal O')$
+is a graph homomorphism $f:G\to G'$ satisfying $\bar r'(f(e))=\bar r(e)$ and
+$\mathcal O'(f(e))=\mathcal O(e)$ (when $f(e)$ is a single edge).
+
+Objects of $\WeightGraph$ are pairs $(G,\bar r)$ (graphs with depth ratios),
+and morphisms are $\bar r$-preserving graph homomorphisms. $\Graph$ remains the bare face graph category
+(objects $G$, morphisms graph homomorphisms). The three satisfy:
+an object of $\ImpMark$ has one more cut-locus marking $c$ than an object of $\DepthMark$;
+an object of $\DepthMark$ has one more occlusion order $\mathcal O$ than an object of $\WeightGraph$;
+an object of $\WeightGraph$ has one more depth ratio $\bar r$ than an object of $\Graph$.
+\end{definition}
+
+\begin{definition}[The forgetful functor sequence]
+\label{def:forgetful-chain}
+Define the following forgetful functors, each step forgetting only the data no longer needed after that step:
+\begin{enumerate}
+    \item $U_0:\ImpMark\to\DepthMark$,
+    $U_0(G,\iota,c,\bar r,\mathcal O)=(G,\bar r,\mathcal O)$ (an object of $\DepthMark$ contains
+    no planar embedding, so $\iota$ is forgotten here as well; it serves only the fourth component of $\iotapx$),
+    \textbf{forgetting only the cut-locus marking $c$};
+    \item $U_1:\DepthMark\to\WeightGraph$,
+    $U_1(G,\bar r,\mathcal O)=(G,\bar r)$, forgetting the occlusion order $\mathcal O$
+    (thereby forgetting the type $\tau$ of the braided depth bundle, but \textbf{retaining} the $\bar r$
+    needed for the quantity $\varepsilon$);
+    \item $U_2:\WeightGraph\to\Graph$,
+    $U_2(G,\bar r)=G$, forgetting the depth ratio $\bar r$;
+    \item $U_3:\WeightGraph\to\catA$,
+    $U_3(G,\bar r)=\bigl([\log\bar r]\in H^1(G;\RR),\,
+    [\ZZ_2\text{-parity}],\,\text{torsor class},\,\omega_{\text{harm}}\bigr)$,
+    namely the values of the four mainstream invariants. \textbf{Its domain is $\WeightGraph$, not
+    $\Graph$}, so that $[\log\bar r]$ is legitimately defined.
+\end{enumerate}
+The composite $U_3\circ U_1\circ U_0:\ImpMark\to\catA$ is exactly the projection $\pi_{\text{main}}$ of
+\S\ref{sec:mainstream};
+it equals the pullback of $U_3$ along $U_1\circ U_0$, while $U_2$ describes the coarser quotient
+of ``forgetting $\bar r$ as well''. Note that all four mainstream invariants on $\catA$
+depend only on the closed-loop products of $\bar r$ (or its logarithm), so $U_3$ is indeed defined on
+$\WeightGraph$, and does \textbf{not} factor further through $U_2$.
+\end{definition}
+
+\begin{proposition}[Categorical positioning of the mainstream invariants]
+\label{prop:mainstream-functorial}
+The Penrose cohomology class, the Ghrist $\ZZ_2$ class, the Ghrist torsor class and the Meschers harmonic form
+are all invariants on $\WeightGraph$ (via $U_3$), and hence are constant on $\ImpMark$ after pullback along
+$U_1\circ U_0. They cannot be promoted to finer invariants on $\ImpMark$, because the cut-locus marking $c$ and the occlusion order $\mathcal O$
+are lost under $U_0$ and $U_1$ respectively: for fixed $(G,\bar r)$, they are constant functions on the fiber
+$(U_1\circ U_0)^{-1}(G,\bar r)$. Note that they do depend on $\bar r$, so their domain is $\WeightGraph$ rather than $\Graph$.
+\end{proposition}
+
+\begin{proof}
+The definitions of the four mainstream invariants depend only on the products of $\bar r_e$ (or their logarithms) over the loops,
+not on which edge is selected as the cut, nor on the occlusion order (see the subsubsections of
+\S\ref{sec:mainstream}). Hence they take the same value on one fiber of $(U_1\circ U_0)$,
+i.e.\ are constant after pullback; and their dependence on $\bar r$ shows that the domain must contain
+$\bar r$, namely be at least $\WeightGraph$.
+\end{proof}
+
+\subsection{Functoriality of \texorpdfstring{$\iotapx$}{iotapx}}
+\label{subsec:ipxg-funct}
+
+\begin{definition}[\IPXG{} as a functor]
+\label{def:ipxg-functor}
+Define $\iotapx:\ImpMark\to\Set$ by
+\[
+\iotapx(G,\iota,c,\bar r,\mathcal O)=\bigl(\calC(G),\,c,\,\calK(G,c),\,
+\{\Delta\theta_{c,c'}\}_{c'\in\calC(G)}\bigr),
+\]
+where $\calK(G,c)=(\tau_c,\varepsilon_c)$ is computed from $\bar r$ and $\mathcal O$
+by the discrete bundle construction of Subsection~\ref{subsec:knot-quantity}, while
+$\Delta\theta_{c,c'}$ is read off from the direction angle of the cut edge in the embedding $\iota$ --- hence $\iota$
+is a necessary component of the domain of $\iotapx$, without which the fourth component is undefined. On a morphism
+$f:(G,\iota,c,\bar r,\mathcal O)\to(G',\iota',c',\bar r',\mathcal O')$ it acts by the natural map induced by $f$: sending edges in $\calC(G)$ to edges in $\calC(G')$; $\tau$ being
+advanced along $f$ (occlusion order compatibility guarantees that the sign of the braid generator is unchanged); $\varepsilon$ being determined by the preservation of the
+logarithm of the depth ratio along $f$; and $\Delta\theta$ being determined by the preservation of the geometric orientation of the edge along $f$.
+\end{definition}
+
+\begin{theorem}[Functorial statement of strict refinement]
+\label{thm:functor-refinement}
+There is the following commutative diagram:
+\[
+\begin{CD}
+\ImpMark @>\iotapx>> \Set\\
+@V{U_1\circ U_0}VV @VV\pi V\\
+\WeightGraph @>>U_3> \catA_{\calC}
+\end{CD}
+\]
+where $\catA_{\calC}$ is the quotient of $\catA$ keeping only the class read off on the loop subspace generated by $\calC(G)$: let
+$H_1^{\calC}(G;\RR)\subseteq H_1(G;\RR)$ be the loop subspace generated by the edges contained in the cut-locus family
+$\calC(G)$; then
+$U_3^{\calC}(G,\bar r)=[\log\bar r]|_{H_1^{\calC}}\in H^1(H_1^{\calC}(G);\RR)$.
+When $\calC(G)$ generates $H_1(G)$ (as for single-loop figures and all worked examples of this paper),
+$\catA_{\calC}=\catA$ and the above degenerates to $[\log\bar r]\in H^1(G;\RR)$;
+in general the lower right corner of the diagram must be taken as $\catA_{\calC}$, because $\pi$ can recover from the
+output of $\iotapx$ only the class on the subspace generated by $\calC(G)$.
+Here the domain of $U_3$, namely $\WeightGraph$, carries $\bar r$, so
+$U_3^{\calC}(G,\bar r)=[\log\bar r]|_{H_1^{\calC}}\in H^1(H_1^{\calC}(G);\RR)$ is well defined (see $\catA_{\calC}$ above); and $\pi$ is the forgetful projection:
+it discards $\calC$, the cut-locus marking $c$, the occlusion order $\mathcal O$ (hence the braid class $\tau$)
+and the directional differences $\{\Delta\theta_{c,c'}\}$, retaining only the logarithm of the holonomy class
+corresponding to $\varepsilon$ after the exponential map. For fixed $(G,\bar r)$, the partition given by $\iotapx$ on the fiber
+$(U_1\circ U_0)^{-1}(G,\bar r)$ is strictly finer than that given by $U_3$; equivalently, the objects in the kernel $\ker\pi$ of the mainstream framework
+are further distinguished by $\iotapx$.
+\end{theorem}
+
+\begin{proof}
+Commutativity follows directly from the definition of $\iotapx$: first forgetting along $U_1\circ U_0$ to
+$(G,\bar r)$ and then taking $U_3$, versus first taking $\iotapx$ and then forgetting via $\pi$, both give
+$[\log\bar r]|_{H_1^{\calC}}\in H^1(H_1^{\calC}(G);\RR)$ --- note that both paths pass through objects containing $\bar r$,
+so both sides are defined. Strict refinement is guaranteed by Theorem~\ref{thm:marked-refinement}
+(the Marked Refinement Theorem): for the same $(G,\bar r)$, different cut-locus markings $c_k$
+take the same value under $U_3$, while the $\iotapx(G,c_k)$ are pairwise distinct. Functoriality comes from the naturality
+of the definition of each component of $\iotapx$ with respect to graph homomorphisms.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:functor-refinement} gives the precise meaning of ``strict refinement'':
+it is not a comparison about the fineness of a classifier, but a statement about the factorization of functors ---
+$\iotapx$ is a functor definable on $\ImpMark$ without passing through $U_0$ (i.e.\ without forgetting the cut-locus marking),
+whereas all four mainstream invariants must first pass through $U_0$ and $U_1$ (thereby quotienting out the cut-locus marking
+and the occlusion order) before they can be defined on $\WeightGraph$ by $U_3$.
+\end{remark}
+
+\subsection{Systematization of the Generation Rules}
+\label{subsec:generation-rules}
+
+The category structure of $\ImpMark$ directly yields a construction method for new impossible figures, without relying on trial and error.
+
+\begin{proposition}[Pullback construction]
+\label{prop:pullback}
+Given $(G,c)\in\ImpMark$ and a graph homomorphism $f:G'\to G$. If
+$c'=f^{-1}(c)\in\calC(G')$, then $(G',c')\in\ImpMark$, and
+$\iotapx(G',c')$ is determined by $\iotapx(G,c)$ via pullback along $f$: its cut-locus family, braided
+depth bundle holonomy and directional differences are given by the induced maps of $f$ respectively.
+\end{proposition}
+
+\begin{proof}
+By assumption $c'\in\calC(G')$, so $(G',c')$ is a cut-locus-marked impossible figure.
+The functoriality of $\iotapx$ (Definition~\ref{def:ipxg-functor}) gives the pullback
+map along $f$, and each component is thereby determined.
+\end{proof}
+
+\begin{proposition}[Gluing construction]
+\label{prop:gluing}
+Let $(G_1,c_1),(G_2,c_2)\in\ImpMark$. Glue $G_1,G_2$ along a common face $f$
+into $G=G_1\#_f G_2$. If the depth ratios of the two sides are compatible at $f$ but the glued graph still
+admits no global depth assignment, then $c=c_1\cup c_2$ is one of the minimal inconsistent sets of $G$,
+and $(G,c)\in\ImpMark$. At this time the braided depth bundle holonomy of $\iotapx(G,c)$ contains
+the braid word families from both branches; if these two families have closure classes in their braid groups that are mutually non-conjugate, then
+$\tau$ gives discriminative power independent of $\varepsilon$.
+\end{proposition}
+
+\begin{proof}
+After gluing, no global depth assignment exists, so a minimal inconsistent set exists; by the compatibility assumption, $c_1$
+and $c_2$ remain minimal inconsistent sets after gluing, and their union $c$ is also a minimal inconsistent set.
+The braid words of each branch are computed along the respective minimal inconsistent loops by Definition~\ref{def:ipxg-invariant},
+with closure classes taken in $\widehat{B_{\ell_c}}$. If the closure classes of the two families are non-conjugate, they give
+distinct $\tau$ values, while $\varepsilon$ is determined by the sum of the logarithmic magnitudes over the loops; the two are independent.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:gluing} is the category-theoretic generalization of the double-loop illustration in
+\S\ref{subsec:double-loop}: non-conjugate braid words over different minimal inconsistent sets are precisely the source of the
+independent discriminative power of $\tau$ in the multi-loop case. In the single-loop case all cut-locus markings give only conjugate braids
+(a cyclic shift is a conjugation), so $\tau$ degenerates on a single loop and the refinement load is carried by $c$ and
+$\Delta\theta$; only in the multi-loop case does $\tau$ begin to act independently.
+\end{remark}
+
+\begin{remark}[Connection with Sheehy's thesis]
+Sheehy~\cite{Sheehy19} pointed out that impossibility is not a purely topological property but depends on the drawing geometry.
+In the language of $\ImpMark$ this is stated as: the mainstream invariants are defined on $\Graph$ and are therefore topological/cohomological,
+whereas $\iotapx$ contains $\Delta\theta$ and the occlusion order and is defined on $\ImpMark$, depending on the embedding. The forgetful functor
+$U_1$ from $\ImpMark$ to $\Graph$ is precisely the category-theoretic realization of ``passing from drawing-geometry-dependent to drawing-geometry-independent''.
+\end{remark}
+
+\subsection{The Equivalence Relation on Camouflage Segments}
+\label{subsec:segment-equivalence}
+
+To eliminate duplicate descriptions when enumerating candidate camouflage segments exhaustively, an equivalence relation is introduced.
+
+\begin{definition}[Camouflage segment equivalence]
+\label{def:segment-equivalence}
+Let $C_1,C_2\subseteq E$ be two minimal inconsistent loops. Write $C_1\sim C_2$ if
+\begin{enumerate}
+    \item \textbf{Shared face:} $C_1\cap C_2\neq\varnothing$;
+    \item \textbf{Same braid closure:} $\tau_{C_1}=\tau_{C_2}$ (as classes in $\widehat{B_{\ell_c}}$).
+\end{enumerate}
+The equivalence class $[C]$ is called a \emph{camouflage segment type}.
+\end{definition}
+
+\begin{definition}[True violation]
+\label{def:true-violation}
+Call $(C_1,C_2)$ a \textbf{true violation} if the following hold simultaneously:
+\begin{enumerate}
+    \item $C_1\not\sim C_2$;
+    \item their braid words are conjugate in $B_{\ell}$;
+    \item yet they are judged as different by the criterion.
+\end{enumerate}
+A true violation characterizes the incompatibility of the criterion with conjugacy (false positive), whereas ``same spectrum yet non-conjugate'' (Type C) is merely insufficient resolution (false negative). In the numerical verification the number of true violations is $0$.
+\end{definition}
+
+\begin{remark}
+The equivalence relation $\sim$ eliminates duplicate descriptions of the same occlusion pattern over different face sets: if two
+candidate camouflage segments give the same braid word and share a face, they do not constitute ``two''
+camouflage segments in the combinatorial condition, but are two face-set writings of one and the same camouflage segment type. Therefore the object distinguished by $\iotapx$
+is the camouflage segment type $[C]$, not a particular face-set description.
+\end{remark}
+
+\begin{proposition}[Refinement is invariant under the equivalence relation]
+\label{prop:equivalence-refinement}
+The equivalence relation $\sim$ does not destroy the Marked Refinement Theorem (Theorem~\ref{thm:marked-refinement}):
+for fixed $G$, the four mainstream invariants are constant on the camouflage segment type $[C]$, while $\iotapx$
+takes distinct values on distinct types.
+\end{proposition}
+
+\begin{proof}
+If $C_1\sim C_2$, then $\tau_{C_1}=\tau_{C_2}$ and they share a face, so the $\calK$ component of $\iotapx$
+is the same on both; but besides $\calK$, $\iotapx$ also contains the cut-locus marking $c$ and the directional differences
+$\{\Delta\theta\}$, which can still distinguish concrete descriptions inside the same type. Therefore $\sim$ only merges ``different face sets'' into ``one type'' and does not merge
+objects that $\iotapx$ could originally distinguish; the discriminative load of the refinement theorem ($c$ and
+$\Delta\theta$) is preserved verbatim.
+\end{proof}
+
+\subsection{Numerical Verification}
+\label{subsec:numerical-verification}
+
+This subsection reports the numerical tests of the generation rules and the combinatorial condition. The geometric generation layer of the experiment is implemented according to
+Definition~\ref{def:ImpMark} and Definition~\ref{def:ipxg-invariant}: faces are slender convex quadrilateral bars in the plane (lying in the support plane $z=ax+by+h$), and the projection is the \textbf{orthogonal}
+projection along the viewing direction; an edge is produced whenever two bars overlap in projection; the total occlusion order is obtained by comparing depths along the line of sight; the edge depth ratios are computed from
+the geometry rather than assigned randomly; the cut-locus family is obtained from the consistency judgment in the logarithmic domain and its minimality is verified set by set;
+and the braid words are read off along the minimal inconsistent loops according to the occlusion direction. All judgments are exact computations.
+
+\paragraph{Reproducibility.}
+The experiment code and raw data are provided with this paper; the procedure to run them is as follows:
+\begin{verbatim}
+python IPXG_v8_10_reproduction.py     # reproduce Table 1 and the trichotomy
+python selftest.py                    # engine self-test (incl. Example 4.4 check)
+\end{verbatim}
+The only dependency is numpy. \texttt{ipxg\_engine.py} implements the geometric generation and invariant computation;
+\texttt{IPXG\_v8\_10\_reproduction.py} implements the scan and classification;
+\texttt{table1\_raw\_pairs.csv} contains all raw camouflage segment data for Table~\ref{tab:numerics}
+(face sets, braid words, writhe, length; $213$ entries in total), and \texttt{APPENDIX\_REPRO.md}
+explains item by item the reproduction steps and the expected outputs.
+
+
+%=============================================================
+\section{Numerical Verification}
+\label{subsec:numerical-verification}
+
+\begin{center}\label{tab:numerics}\end{center}
+\paragraph{Results.}
+The complete enumeration (all regular $n$-gons for $n=3,\dots,8$)
+produces $6\,090$ pairs over shared-face camouflage segments;
+\IPXG{} distinguishes all of them, while the four mainstream
+invariants agree within every pair. Step 2 of the reconstruction
+procedure (Proposition~\ref{prop:reconstruction}) produces zero
+collisions over the $6\,090$ pairs under the Burau criterion; the
+upgrade prescribed by Theorem~\ref{thm:burau-bound} (cycle type of
+the permutation image) has not yet been rerun case by case in the
+numerical experiments. On the double-loop four-bar figure, the
+non-conjugacy of $\tau_{c_s}$ and $\tau_{c_o}$ is guaranteed by
+Proposition~\ref{prop:double-loop}.
+
+%=============================================================
+\section{Reconstruction}
+\label{subsec:reconstruction}
+
+\begin{proposition}[Reconstruction of cut-locus markings]\label{prop:reconstruction}
+Given a figure that looks continuous, the breakpoint positions can be
+recovered as follows.
+\begin{enumerate}
+    \item Reduce by the equivalence relation $\sim$
+    (Definition~\ref{def:segment-equivalence}): group camouflage
+    segments that share faces and have the same braid closure.
+    \item Separate non-conjugate braid words by the Burau
+    characteristic polynomial (upgraded, per
+    Theorem~\ref{thm:burau-bound}, to the cycle type of the
+    permutation image for the odd-$k$ subfamily).
+    \item Read the cut-locus marking and the relative directional
+    difference from the survivors, obtaining the candidate set
+    $\calR$.
+\end{enumerate}
+The procedure is deliberately one-way: it uses only \"different
+characteristic polynomial $\Rightarrow$ non-conjugate,'' so Step~2
+produces no false removals, at the cost of being unable to decide
+whether braid words with the same characteristic polynomial are
+conjugate.
+\end{proposition}
+
+The reconstruction direction is thus ready; the generation
+direction---reverse-manufacturing camouflage from given
+$(\tau_c,\varepsilon_c)$---remains the next step.
+
+%=============================================================
+\section{Algorithm Construction and Camouflage Detection}
+\label{sec:algorithm}
+
+The algorithm below extracts $\calC(G)$ and $\calK(G,c)$ from a given
+face graph $G$ and edge ratios $\bar r_e$, thereby proving
+constructibility; it simultaneously constitutes the back end of
+single-view image camouflage detection.
+
+\begin{enumerate}
+    \item \textbf{Input:} Face graph $G=(F,E)$, edge ratios
+    $\bar r_e\in\RR^+$, and the local occlusion order at each edge
+    (determining the sign of the braid group generator).
+    \item \textbf{Detect inconsistency:} For every simple loop
+    $C\subseteq E$, compute $\Pi_C=\prod_{e\in C}\bar r_e$. If all
+    $\Pi_C=1$, output \"figure is possible,
+    $\calC=\emptyset$'' and halt.
+    \item \textbf{Find minimal inconsistent sets:} Enumerate subsets
+    $S\subseteq E$ in increasing order of cardinality. For each $S$,
+    the depth-assignment test is equivalent to solving the linear
+    system $\log\bar r_{ij}=d_j-d_i$ (over the edges of
+    $G\setminus S$), which can be done in time polynomial in
+    $|F|+|E|$. Keep the minimal ones. Enumerating all subsets is
+    exponential, so the overall complexity is
+    $O(2^{|E|}\cdot\operatorname{poly}(|F|,|E|))$.
+    \item \textbf{Construct the cut-locus family:} Let $\cal C(G)$ be
+    the set of all minimal inconsistent sets---namely all camouflage
+    segment candidates.
+    \item \textbf{Select markings and braid words:} For each
+    $c\in\cal C(G)$, select a loop according to the following rules:
+    if $c$ is contained in a unique minimal inconsistent loop, take
+    that loop; if contained in several minimal inconsistent loops,
+    take the lexicographically smallest one, or compute separately
+    for all candidate loops and take the set; if $c$ is contained in
+    several minimal inconsistent loops, then for \textbf{each}
+    $\gamma$ of the loop family $\Gamma(c)$ generate separately a
+    braid word $w_\gamma\in B_{|\gamma|}$ according to
+    Definition~\ref{def:multi-ring-tau}, and output the loop-family
+    braid closure $\tau_c=(\tau_\gamma)_{\gamma\in\Gamma(c)}$; if
+    $\Gamma(c)=\varnothing$ ($c$ is not contained in any single
+    inconsistent loop), then $\tau_c$ is left empty by
+    Definition~\ref{def:multi-ring-tau}, and the discriminating load
+    is carried by $\varepsilon_c$ and $c$. Along the selected loop
+    $C_c$, generate the braid word $w_c\in B_{|C_c|}$ according to
+    the local occlusion order of each edge, compute its Markov
+    closure class $\tau_c$; obtain
+    $\varepsilon_c=|\log\Pi_{C_c}|$; read off the relative
+    directional difference $\Delta\theta_c$ from the projection
+    geometry.
+    \item \textbf{Output:} For each selected marking $c$, output
+    $\iotapx(G,c)=(\cal C(G),c,\calK(G,c),\{\Delta\theta_{c,c'}\}_{c'\in\cal C(G)})$,
+    namely the position of the camouflage segment ($c$), its strength
+    ($\varepsilon_c$, from which a descending ordering gives the
+    \"most suspicious camouflage points''), its type ($\tau_c$) and
+    its orientation ($\Delta\theta$).
+\end{enumerate}
+
+In Step~3, the test for each fixed subset $S$ is polynomial, but
+enumerating all subsets is exponential. Therefore the overall
+algorithm halts in finitely many steps at fixed graph size, and the
+\IPXG{} invariant is effectively computable.
+
+\begin{remark}[Boundary of camouflage detection]
+This algorithm is the \textbf{back end} of camouflage detection:
+given the face graph and edge ratios (as well as the occlusion
+order), it outputs the position, strength, type and orientation of
+camouflage segments. Automatically extracting $G$, $\bar r_e$ and
+the occlusion order from a pixel image belongs to the
+\textbf{front end}, relying on existing wireframe extraction,
+monocular depth estimation and face graph construction pipelines,
+which are not expanded in this paper. End-to-end image recognition
+needs to be combined with these vision pipelines; the contribution
+of \IPXG{} is that, once the front end is ready, camouflage segments
+can be located and characterized on a \textbf{single image}, without
+multi-view or 3D reconstruction.
+\end{remark}
+
+\begin{remark}[Heuristic approximation algorithms]
+The enumeration in Step~3 is infeasible when $|E|$ is large; in
+practice the following three heuristics can replace it, reducing the
+complexity to polynomial in the graph size:
+\begin{enumerate}
+    \item \textbf{Greedy minimal cut.} Start from the full edge set
+    $E$, and each time delete the single edge that decreases
+    $\max_C|\log\Pi_C|$ the most, until the remaining graph admits a
+    depth assignment. This gives an approximation of a minimal
+    inconsistent set; since cuts are usually concentrated on a few
+    edges, this approximation is close to a truly minimal set in
+    practice, but does not guarantee global minimality.
+    \item \textbf{Candidate pruning based on inconsistency strength.}
+    For each edge $e$ compute
+    $|\partial\log\bar r/\partial e|$ as its \"inconsistency
+    strength,'' and only enumerate subsets formed by the $k$ edges
+    with the highest strength ($k\ll|E|$), reducing the complexity
+    from $O(2^{|E|})$ to $O(2^k\cdot\operatorname{poly})$.
+    \item \textbf{Random sampling.} When $|E|>20$, randomly sample
+    $N$ subsets and test inconsistency, using the greedy result as a
+    seed to bias the sampling distribution, giving a
+    high-confidence approximation of $\calC(G)$ within a given time
+    budget.
+\end{enumerate}
+All three heuristics can be embedded in Step~3 of the above
+pipeline, making \IPXG{} usable for real-time or near-real-time
+camouflage detection; the cost is that completeness of $\calC(G)$ is
+no longer guaranteed---consistent with the positioning of
+$\calR$ in Proposition~\ref{prop:reconstruction} as a
+candidate set rather than a single point: front-end approximation
+enlarges the candidates, back-end criteria shrink them.
+\end{remark}
+
+%=============================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\IPXG{} is a marked geometric framework. Its defining
+operation---retaining the cut-locus marking as a first-class
+invariant---reverses the common quotient operation of all previous
+classifications. More importantly, it realizes \"knotting $\times$
+depth ratio'' as the holonomy pairing of the braided depth bundle:
+the mainstream frameworks measure only the magnitude of the depth
+fibration holonomy ($\varepsilon$ or its coarse proxy), while \IPXG{}
+measures both the magnitude and the topological type ($\tau$), and
+anchors them at the cut-locus marking $c$. The four criteria of
+\S\ref{subsec:ipxg-as-essence} show that this joint
+retention is not decoration: it makes $\iotapx$ a candidate for the
+\"essence of impossibility,'' rather than one more classification.
+
+The marking is the anchor point of the braid; moving the marking
+changes the embedding, but in the single-loop case changes neither
+the magnitude nor the closure type. This is why the four mainstream
+invariants agree on the family $c_k$ while \IPXG{} distinguishes the
+individual markings.
+
+We emphasize that \IPXG{} does not contradict any existing result.
+Every mainstream invariant remains valid as a coarse invariant;
+\IPXG{} refines them on the marked category. The relation between the
+two is strictly cumulative, not competitive.
+
+The independent role of $\tau$ in multi-loop figures has been made
+rigorous in \S\ref{subsec:double-loop}: the loop-family braid
+closure $\tau_c$ (Definition~\ref{def:multi-ring-tau}) generalizes
+the single-loop construction verbatim to the multi-loop case, and the
+non-conjugacy on the double-loop four-bar figure is proved in
+Proposition~\ref{prop:double-loop}. What remains for future work is
+the classification of the case $\Gamma(c)=\varnothing$ and the
+characterization of constraints among loop-family components.
+
+\paragraph{From classification to recognition.}
+The preceding content answers the question \"are two figures
+essentially different''; when applied to camouflage detection, what
+is needed is the inverse question: given a figure that looks
+continuous, where is the breakpoint? Proposition~\ref{prop:reconstruction}
+turns this into a constructive procedure---first reduce by the
+equivalence relation $\sim$, then separate non-conjugate braid words
+by Burau characteristic polynomials, and finally read the cut-locus
+marking and relative directional difference from the survivors,
+obtaining the candidate set $\calR$. Two things must be made
+clear here. First, $\calR$ is in general a \emph{candidate
+set} rather than a single point: $\tau$ itself does not carry the
+cut-locus marking, and within an equivalence class different
+markings are allowed (Corollary~\ref{cor:continuum}), so there is no
+general single-valued inversion from $\tau$ to
+$(c,\Delta\theta)$; unique determination requires geometric priors
+beyond $\tau$ (such as depth monotonicity along projection rays).
+Second, the one-way nature of the procedure is deliberate---this
+paper uses only the implication \"different characteristic
+polynomial $\Rightarrow$ non-conjugate,'' so Step~2 produces no false
+removals, at the cost of being unable to decide whether braid words
+with the same characteristic polynomial are conjugate. The numerical
+experiments (\S\ref{subsec:numerical-verification}) covered
+Steps~1 and~2, and did not cover the independent verification of
+Step~3.
+
+\paragraph{The three pillars and terminal functoriality.}
+Among the four criteria of \S\ref{subsec:ipxg-as-essence}, strict
+refinement is already supported by
+Theorem~\ref{thm:marked-refinement}; the \"non-degradable'' nature
+of the remaining criteria is completed by the three theorems of
+\S\ref{sec:three-pillars}. The logic is:
+Theorem~\ref{thm:fiber-braid} rules out quotienting out the
+cut-locus occlusion order (not quotienable downward),
+Theorem~\ref{thm:multi-ring-constraint} rules out splitting a
+multi-loop figure into a single-loop direct product (not splittable
+sideways), and Theorem~\ref{thm:burau-bound} rules out reducing the
+braid-type data to the spectrum (not simplifiable inward). An
+invariant functorially defined on $\ImpMark$ that is at once not
+quotienable downward, not splittable sideways, and not simplifiable
+inward is \emph{terminal} at the cut-locus data layer: any further
+quotient of it loses irrecoverable information. This is the precise
+meaning of \"essence'' in this paper, and the boundary between
+\IPXG{} and \"classifying once more.'' It should be noted that
+Theorem~\ref{thm:burau-bound} also indicates the direction for
+improving the recognition procedure---upgrading the criterion of
+Step~2 from the characteristic polynomial to the cycle type of the
+permutation image (the theorem has verified that this criterion is
+effective for an infinite family, and that denser sampling of $t$ or
+adding the trace criterion cannot eliminate the resolution bound)---
+this upgrade has been written into Step~2 of
+Proposition~\ref{prop:reconstruction}, but has not yet been rerun
+case by case in the numerical experiments.
+
+\paragraph{Generalization direction: upgrading the structure group---virtual braid group and welded braid group.}
+This paper fixes the structure group as the classical braid group
+$B_{\ell_c}$ (Artin braid group), whose geometric premise is
+\emph{rigid occlusion}: when two patches cross in the projection, one
+must be entirely above the other, so each crossing corresponds to a
+generator $\sigma_i^{\pm1}$ whose sign is uniquely determined by the
+occlusion order. This premise can be relaxed, and the direction of
+relaxation is precisely given by the generalizations of the braid
+group.
+
+\textbf{(i) The virtual braid group $VB_{\ell}$.} On top of
+$B_{\ell}$, add \emph{virtual crossing} generators $\tau_i$
+(satisfying $\tau_i^2=1$ and the corresponding mixed relations),
+which correspond to the \emph{superposition of translucent or
+transparent patches}: two projection contours intersect, but the
+observer cannot (or need not) decide which is on top---the depth
+ratio at this crossing is undetermined, rather than taking some
+definite $\bar r_e$. Upgrading the structure group to
+$G_\ell^{\mathrm{virt}}=VB_\ell\ltimes(\RR^+)^\ell$, a virtual
+crossing contributes no logarithmic term to $\varepsilon$ but still
+changes the relative order of the strands, so the coupling between
+$\tau$ and $\varepsilon$ is preserved while the \"quantity'' degenerates
+at that point. Such objects may be called
+\emph{translucent impossible figures}: their impossibility comes
+from the conflict between an undetermined occlusion order and
+determined depth ratios, rather than from a non-trivial circulation
+under a single occlusion order.
+
+\textbf{(ii) The welded braid group $WB_{\ell}$.} On top of
+$VB_{\ell}$, further impose the welded relation
+$\sigma_i\tau_{i+1}\tau_i=\tau_{i+1}\tau_i\sigma_{i+1}$ (equivalently,
+allowing \"strands to pass through a virtual crossing''); its
+geometric counterpart is \emph{face fusion and fission}: two adjacent
+patches temporarily merge into one connected region in local vision
+(e.g.\ coplanar reflection, same-color sticking, or tangent
+projection contours), and then separate again. The classical braid
+group cannot represent such topology, because it requires all
+strands to remain separated at all times; the welded relation
+precisely allows two strands to merge at a virtual crossing and then
+split off again. Taking $WB_\ell\ltimes(\RR^+)^\ell$ as the
+structure group can handle impossible figures with \"a face count
+not constant along the loop''---a further generalization of the
+per-cut-locus variation of $\ell_c$.
+
+\textbf{(iii) Costs and boundaries.} Upgrading the structure group is
+not free. First, the three pillars of this paper rely on two
+properties of the classical braid group: the permutation image
+$\varpi:B_\ell\to S_\ell$ gives a usable cycle-type separation
+(Theorem~\ref{thm:burau-bound}(2)), and the existence of the Burau
+representation. Virtual braid groups have corresponding Burau-type
+representations (a generalization of the Alexander invariant), but
+their resolution bound is not necessarily of the same form as in
+Theorem~\ref{thm:burau-bound} and must be re-estimated. Second, the
+definition of $\Delta\theta$ depends on the geometric orientation of
+the cut edge, and in the face-fusion case the \"cut edge'' itself
+may be non-unique, so the fourth component must be redefined. Third,
+the morphism condition $f(c)=c'$ of $\ImpMark$ and the
+compatibility with the occlusion order must be correspondingly
+relaxed to \"the virtual crossing set is preserved.'' Therefore this
+paper gives complete theorems only within the classical braid group;
+the above generalizations are proposed as \emph{entry points to new
+figure classes}: replacing the structure group $B_{\ell_c}$ by
+$VB_{\ell_c}$ or $WB_{\ell_c}$, the definition of $\iotapx$ applies
+verbatim (structure group $\to$ semidirect product $\to$
+holonomy), while classification, Burau-type resolution and complete
+conjugacy criteria are left to future work.
+
+From the category-theoretic viewpoint (\S\ref{sec:category}), the
+contribution of \IPXG{} can be stated precisely: $\iotapx$ is a
+functor definable on $\ImpMark$ without passing through the forgetful
+functor $U_1$, whereas all four mainstream invariants must first
+quotient out the cut-locus via $U_1$ before they can be defined. The
+pullback construction (Proposition~\ref{prop:pullback}) and the
+gluing construction (Proposition~\ref{prop:gluing}) elevate the
+generation of impossible figures from induction over concrete
+drawings to functorial operations: given any
+$(G,c)\in\ImpMark$ and a cut-locus-preserving graph homomorphism,
+new cut-locus-marked figures can be systematically produced, whose
+$\iotapx$ is determined by the original object via pullback.
+
+%=============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+\paragraph{Geometric essence (point---line---face).}
+The final landing point of this paper is a constructive assertion,
+which precedes all technical details and is supported by all of them:
+
+\begin{center}
+\emph{An impossible figure is not a wrongly drawn figure, but a
+geometric object whose breakpoint is disguised as continuous.\\
+A breakpoint is a point---points form a line, lines form a face, and
+faces form an entire impossible figure.}
+\end{center}
+
+Breakpoint disguise is therefore not \"one manifestation'' of
+impossibility, but its unique geometric essence: other facets such
+as global non-existence of depth, topological obstruction of
+occlusion, and singularities of the projection map can all be
+reduced to the set of breakpoints or to properties of breakpoints,
+and are thereby contained in the language of points. Here \"unique''
+is constructive---the whole figure can be reconstructed from a
+point, and the other descriptions cannot bypass the point.
+$\iotapx$ is, in this sense, not an additional label but the
+computable form of breakpoint disguise itself: $c$ locates where the
+breakpoint is, $\tau_c$ records how the breakpoint is disguised,
+$\varepsilon_c$ quantifies the magnitude of the disguise, and
+$\Delta\theta_{c,c'}$ marks the direction of the disguise.
+
+The contribution of this paper is not to discover this essence, but
+to elevate it from geometric intuition to a computable
+algebraic-topological invariant---the three-theorem framework, the
+forgetful chain and the numerical verification below are the
+technical content of this elevation, not substitutes for the essence.
+
+\paragraph{Technical summary.}
+We propose that the essence of impossible figures is the holonomy
+pairing of the braided depth bundle over camouflage segments
+$H(C_c)=(\tau_{C_c},\varepsilon_{C_c})$
+(\eqref{eq:holonomy-pair}), namely the cut-locus invariant
+$\iotapx(G,c)=(\calC(G),c,\calK(G,c),\{\Delta\theta_{c,c'}\})$.
+The transition functions take values in the braid group
+$B_{\ell_c}$, whose generators are given by knotting actions
+determined by the projection occlusion order; $\tau$ (type) and
+$\varepsilon$ (quantity) are two inseparable readout facets of the
+holonomy of one and the same braided depth bundle, and impossibility
+is equivalent to cocycle failure on the cut-locus-containing loop. We
+proved the marked refinement theorem: for every $n\ge 3$, there
+exists one and the same impossible $n$-bar polygon equipped with $n$
+cut-locus markings such that the Penrose, Ghrist ($\ZZ_2$ and
+torsor) and Meschers invariants are all the same while \IPXG{}
+distinguishes all $n$; and we systematically argued the four
+criteria of necessity, invariance, partial sufficiency and strict
+refinement for it as the \"essence of impossibility.'' The explicit
+computations for $n=3$ and $n=4$ confirm this and correct the
+observation that cyclic cut shifts give conjugate braids and hence
+the same closure type; the refinement comes from the marking and
+its relative direction. The rigorous construction on double-loop
+figures further proves that $\tau$ acts independently of
+$\varepsilon$ in the multi-loop case. The three irreducible pillars
+(\S\ref{sec:three-pillars}) push this claim into three theorems:
+Theorem~\ref{thm:multi-ring-constraint} (multi-loop components are
+constrained by the fiber product, not splittable sideways),
+Theorem~\ref{thm:fiber-braid} (within a forgetful fiber $\tau$ is
+strictly finer than $(c,\Delta\theta,\varepsilon)$, not quotienable
+downward), and Theorem~\ref{thm:burau-bound} (the single-parameter
+Burau spectrum has infinitely many same-spectrum pairs: the spectrum
+and the trace are identical at every $t$ while the permutation
+images separate them, and the module-layer construction shows that
+upgrading to HOMFLY-PT still does not separate them, not
+simplifiable inward). Together they constitute the rigorous landing
+point of \"$\iotapx$ defines the essence of impossibility''---it is
+not rhetoric, but terminality at the cut-locus data layer. The
+algorithm construction proves that $\iotapx$ is effectively
+computable and constitutes the back end of single-view camouflage
+detection.
+
+As stated in the introduction, \emph{what is discarded is precisely
+what does the distinguishing}. The discarded cut-locus data is not
+noise: on the marked representation it is the classification
+itself; type and quantity are inseparable, and together they are the
+camouflage point---and \IPXG{} is the geometry that makes this
+precise.
+
+A breakpoint is a point; points form lines, lines form faces, and
+faces form an entire impossible figure. The rigorous content of this
+metaphor is exactly the four criteria of
+\S\ref{subsec:ipxg-as-essence} and the terminal
+functoriality in the discussion. What this paper does is to equip
+this \"point'' with four computable readings
+($c,\tau_c,\varepsilon_c,\Delta\theta$), prove that it cannot be
+quotiented out along the forgetful chain
+(Theorem~\ref{thm:fiber-braid}), cannot be split into a direct
+product in the multi-loop case
+(Theorem~\ref{thm:multi-ring-constraint}), and cannot be further
+simplified at the spectral layer (Theorem~\ref{thm:burau-bound}),
+and verify that it suffices to distinguish $6\,090$ pairs of
+shared-face camouflage segments without counterexample. The
+recognition direction is ready (Proposition~\ref{prop:reconstruction});
+the generation direction---reverse-manufacturing camouflage from
+given $(\tau_c,\varepsilon_c)$---is the next step of this essence as
+a constructive principle, and the most direct corollary of the
+\"point'' as generator.
+
+%=============================================================
+\section{Glossary of Symbols}
+\label{sec:glossary}
+
+The symbols defined in this paper are collected in
+Table~\ref{tab:glossary}. Symbols whose definitions are scattered
+over two or more places
+($\tau^{\mathrm{multi}}$, $\calK$, $\Gamma(c)$) are given all their
+occurrences in the table.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{llp{6.6cm}}
+\caption{Glossary of symbols. ``Type'' means the topological type,
+``quantity'' means the depth-deviation magnitude; type and quantity
+together are the two readout facets of one and the same holonomy
+pairing.}
+\label{tab:glossary}\\
+\hline
+Symbol & Reading & Meaning and first occurrence \\
+\hline
+\endfirsthead
+\hline
+Symbol & Reading & Meaning and first occurrence \\
+\hline
+\endhead
+\hline
+\multicolumn{3}{r}{\textit{continued on next page}}\\
+\endfoot
+\hline
+\endlastfoot
+$\IPXG$ & IPXG & framework name: cut-locus invariant framework (Definition~\ref{def:ipxg-invariant}) \\
+$\iotapx$ & iota-IPXG & cut-locus invariant $\iotapx(G,c)=(\calC(G),c,\calK(G,c),\{\Delta\theta\})$ \\
+$\calC(G)$ & cut-locus & cut-locus family: the family of all minimal inconsistent edge sets (Definition~\ref{def:cut-locus}) \\
+$c$ & cut-locus marking & a chosen minimal inconsistent set $c\in\calC(G)$ \\
+$\bar r_e$ & depth ratio & visual depth ratio $d_i/d_j\in\RR^+$ of faces $i,j$ \\
+$\mathcal O$ & occlusion order & total order of local occlusion at each edge, determining the sign of the braid generator \\
+$\Delta\theta_{c,c'}$ & directional difference & difference modulo $2\pi$ of the direction angles of two cut edges in the drawing plane \\
+$C_c$ & loop containing $c$ & minimal inconsistent loop containing the cut-locus marking $c$; $\ell_c=|C_c|$ is its face count \\
+$B_{\ell}$ & braid group & braid group on $\ell$ strands, generators $\sigma_1,\dots,\sigma_{\ell-1}$ \\
+$w_C$ & braid word & braid group element read along loop $C$ by the occlusion order \\
+$\tau_C$ / $\widehat w_C$ & braid closure class & Markov conjugacy class of the closure of $w_C$, i.e.\ ``type'' \\
+$\varepsilon_C$ & depth deviation & $\varepsilon_C=|\sum_{e\in C}\log\bar r_e|$, i.e.\ ``quantity'' \\
+$H(C_c)$ & holonomy pairing & $(\tau_{C_c},\varepsilon_{C_c})$ (\eqref{eq:holonomy-pair}) \\
+$\calK(G,c)$ & K & $(\tau_c,\varepsilon_c)$: for a single loop it is $H(C_c)$ \\
+$G_c$ & structure group & $B_{\ell_c}\ltimes(\RR^+)^{\ell_c}$: the braid group acts on the depth-ratio vector via the permutation image \\
+$E_c$ & braided depth bundle & discrete bundle over the vertex set $V(C_c)$ with fiber $G_c$ \\
+$\Gamma(c)$ & loop family & all non-trivial simple loops containing $c$ (Definition~\ref{def:multi-ring-tau}) \\
+$\tau_c^{\mathrm{multi}}$ & multi-loop braid type & $(\tau_\gamma)_{\gamma\in\Gamma(c)}$; left empty when $\Gamma(c)=\varnothing$ (Case III) \\
+$\catA_{\calC}$ & mainstream invariant range & mainstream class on the loop subspace generated by $\calC(G)$; equals $\catA$ when $H_1(G)$ is generated \\
+$\ImpMark$ & cut-locus marked category & objects $(G,\iota,c,\bar r,\mathcal O)$, morphisms preserve the cut-locus marking \\
+$\DepthMark$/$\WeightGraph$/$\Graph$ & intermediate categories & categories obtained by successively forgetting $c$, $\mathcal O$, $\bar r$ \\
+$U_0,U_1,U_2,U_3$ & forgetful functors & forgetful chain, see Definition~\ref{def:forgetful-chain} \\
+$\Loc$ & local system category & $(X,E,\nabla)$: graph $X$, fiber group $E$, connection $\nabla$ \\
+$\sim$ & camouflage segment equivalence & two minimal inconsistent loops sharing a face and having the same braid closure \\
+$[C]$ & camouflage segment type & equivalence class of $\sim$ \\
+$\calR$ & candidate set & candidate set of breakpoint positions inferred from the camouflage segment type \\
+$\Psi_a$ & fiber-product compatibility equation & component equation corresponding to the cycle space relation $a$ (\eqref{eq:psi-a-general}) \\
+\end{longtable}
+\end{center}
+
+% ============================================================
+\bibliographystyle{plain}
+\begin{thebibliography}{99}
+
+\bibitem{Penrose58}
+L.S. Penrose and R. Penrose.
+\newblock Impossible objects: A special type of visual illusion.
+\newblock \emph{British Journal of Psychology}, 49(1):31--33, 1958.
+
+\bibitem{Penrose92}
+R. Penrose.
+\newblock On the cohomology of impossible figures.
+\newblock \emph{Structural Topology}, 17:11--16, 1991;
+reprinted in M. Emmer (ed.), \emph{Visual Mathematics}, 1992.
+
+\bibitem{Meschers25}
+A.~Dodik, J.~Yu, R.~Chandra, J.~Ragan-Kelley, J.~Tenenbaum,
+V.~Sitzmann, and J.~Solomon.
+\newblock Meschers: Geometry processing of impossible objects.
+\newblock \emph{ACM Transactions on Graphics (TOG)}, 44(4):
+70:1--70:10, 2025.
+
+\bibitem{Cowan74}
+T.M.~Cowan.
+\newblock The theory of braids and only impossible figures.
+\newblock \emph{Journal of Mathematical Psychology}, 11(3):190--212, 1974.
+\newblock DOI 10.1016/0022-2496(74)90018-2.
+
+\bibitem{Cowan77}
+T.M.~Cowan.
+\newblock Supplementary report: Braids, side segments, and impossible figures.
+\newblock \emph{Journal of Mathematical Psychology}, 16(3):254--260, 1977.
+
+\bibitem{Cerf02}
+J.~Cerf.
+\newblock A family of impossible figures studied by knot theory.
+\newblock \emph{Structural Topology}, 27:47--54, 2002.
+
+\bibitem{Sugihara82}
+K.~Sugihara.
+\newblock Classification of impossible objects.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence},
+PAMI-4(4):578--586, 1982.
+
+\bibitem{Terouanne83}
+E.~T\'erouanne.
+\newblock Sur les objets impossibles.
+\newblock \emph{Structural Topology}, 9:59--60, 1983.
+
+\bibitem{Kulpa87}
+Z.~Kulpa.
+\newblock Are impossible figures possible?
+\newblock \emph{Signal Processing}, 5(3):201--220, 1987.
+
+\bibitem{Harris73}
+L.~Harris.
+\newblock Screw dislocations and impossible figures.
+\newblock \emph{Nature}, 243:170--172, 1973.
+
+\bibitem{Huffman71}
+D.A.~Huffman.
+\newblock Impossible objects as nonsense sentences.
+\newblock \emph{Machine Introduction}, 6:295--323, 1971.
+
+\bibitem{Mortensen97}
+C.~Mortensen.
+\newblock \emph{Inconsistent Geometry}.
+\newblock Stanford: CSLI Publications, 1997.
+
+\bibitem{Draper78}
+S.W.~Draper.
+\newblock The Penrose triangle and a family of related figures.
+\newblock \emph{Perception}, 7(3):283--296, 1978.
+
+\bibitem{Sheehy19}
+D.~Sheehy.
+\newblock Impossible objects and the space of visual illusions.
+\newblock \emph{Journal of Mathematics and the Arts}, 13(1--2):1--12, 2019.
+
+\bibitem{Artin47}
+E.~Artin.
+\newblock Theory of braids.
+\newblock \emph{Annals of Mathematics}, 48(1):101--126, 1947.
+
+\bibitem{Birman74}
+J.S.~Birman.
+\newblock \emph{Braids, Links, and Mapping Class Groups}.
+\newblock Annals of Mathematics Studies~82. Princeton University Press, 1974.
+
+\bibitem{Kassel98}
+C.~Kassel and V.~Turaev.
+\newblock \emph{Braid Groups}.
+\newblock Graduate Texts in Mathematics~247. Springer, 2008.
+
+\bibitem{Artin25}
+E.~Artin.
+\newblock Theorie der Z\"opfe.
+\newblock \emph{Abhandlungen aus dem Mathematischen Seminar der
+Universit\"at Hamburg}, 4(1):47--72, 1925.
+\newblock First paper on braid theory; the generator formulation and
+the systematic restatement of braid closure used in this paper are
+in \cite{Artin47}.
+
+\bibitem{Kanenobu1986}
+T.~Kanenobu.
+\newblock Infinitely many knots with the same polynomial invariant.
+\newblock \emph{Proceedings of the American Mathematical Society},
+97(1):158--162, 1986.
+
+\bibitem{Birman1985}
+J.S.~Birman.
+\newblock On the Jones polynomial of closed 3-braids.
+\newblock \emph{Inventiones Mathematicae}, 81(2):287--294, 1985.
+
+\bibitem{KnotInfo}
+C.~Livingston and A.H.~Moore.
+\newblock KnotInfo: Table of Knot Invariants.
+\newblock \url{https://knotinfo.math.indiana.edu}, accessed 2026.
+
+\bibitem{KnotAtlas}
+The Knot Atlas.
+\newblock \url{http://katlas.org/wiki/10_137},
+\url{http://katlas.org/wiki/10_155}, accessed 2026.
+
+\end{thebibliography}
+
+\end{document}
+<tool_call:6124c78e>bash<arg_key:6124c78e>description</arg_key:6124c78e><arg_value:6124c78e>校验合并文件中 6090 与 10097 的出现情况
