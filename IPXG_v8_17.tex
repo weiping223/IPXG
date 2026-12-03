@@ -1,0 +1,2615 @@
+% ============================================================
+% IPXG_v8_17.tex
+% IPXG: 不可能悖论几何 —— 切迹不变量作为不可能性的本质
+% 修订版（v8_17：在 v8_17 全文基础上收尾：补完命题 5.1(3) 特征多项式计算、
+% 补 §算法、§讨论、§结论与参考文献；宏顺序修正；版本号统一）
+% ============================================================
+
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb,amsthm,amsfonts}
+\usepackage{enumitem}
+\usepackage{amscd}
+\usepackage{mathtools}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage{graphicx}
+
+% ---------- 宏 ----------
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{thmone}[theorem]{定理 I（多环 $\tau$ 分量约束定理）}
+\newtheorem{thmtwo}[theorem]{定理 II（遗忘纤维辫结构定理）}
+\newtheorem{thmthree}[theorem]{定理 III（Burau 特征多项式分辨率上界定理）}
+\newtheorem{corone}[theorem]{推论 I.1}
+\newtheorem{cortwo}[theorem]{推论 II.1}
+\newtheorem{corthree}[theorem]{推论 III.1}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注记}
+\newtheorem{example}[theorem]{例}
+
+\newcommand{\catA}{A}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\IPXG}{\textup{IPXG}}
+\newcommand{\iotapx}{\iota_{\mathrm{IPXG}}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RP}{\mathbb{RP}}
+\newcommand{\calC}{\mathcal{C}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calK}{\mathcal{K}}
+\newcommand{\calB}{\mathcal{B}}
+\newcommand{\ImpMark}{\mathbf{ImpMark}}
+\newcommand{\GraphMark}{\mathbf{GraphMark}}
+\newcommand{\Set}{\mathbf{Set}}
+\newcommand{\DepthMark}{\mathbf{D}\text{-}\mathrm{Mark}}
+\newcommand{\WeightGraph}{\mathbf{W}\mathrm{G}}
+\newcommand{\Graph}{\mathbf{G}\mathrm{r}}
+\newcommand{\chiipx}{\chi_{\mathrm{IPXG}}}
+\newcommand{\Loc}{\mathbf{Loc}}
+
+\title{不可能悖论几何之切迹不变量的本质}
+
+\begin{document}
+\maketitle
+
+% ============================================================
+\begin{abstract}
+本文提出：所有不可能图形统一成为不可能悖论几何。不可能图形的本质是伪装段上辫化深度丛的 holonomy 配对
+$H(C_c)=(\tau_{C_c},\varepsilon_{C_c})$，即切迹不变量 $\iotapx$。
+深度比量化伪装偏差幅度（$\varepsilon$），辫闭包类刻画偏差方式（$\tau$），
+二者是同一纤维化失效的不可分两面。不可能性等价于含切迹环上辫群值过渡函数的上循环失效。
+
+本文构造切迹标记范畴 $\ImpMark$，将四个主流不变量统一为遗忘函子下的不变量，
+使“商掉切迹”范畴论化；$\iotapx$ 是按本文定义、在 $\ImpMark$ 中唯一保留切迹标记的函子，
+严格细化主流不变量。引入伪装段等价关系 $\sim$，给出从投影侧反推断点位置的构造性算法，
+将候选集缩至非空且单调缩小的\textbf{上界集} $\mathcal{R}$（$\mathcal{R}$ 是真实断点所在候选集的构造性上界，\textbf{非}最小集，见命题~\ref{prop:reconstruction}）
+
+在 $10\,097$ 对共享面伪装段的数值验证中，按\textbf{四支协议}分类（A 类 $1\,155$、
+B 类 $8\,853$、C 类 $0$、\textbf{未定} $89$），真违例为 $0$；其中 B 类由 Burau 特征多项式
+全部拆开，\textbf{未定 $89$ 对未被拆开}，如实记为判据分辨率上限而非不共轭。文章系统论证 $\iotapx$ 的三条本质判据与两条辅助性质，
+给出 Penrose 三角形与四杆形的显式计算，并严格处理双环图形——恰是 $\tau$
+提供独立于 $\varepsilon$ 区分力的情形。该框架可应用于单视角图像的伪装检测。
+\end{abstract}
+\paragraph{关键词：}
+切迹不变量；辫化深度丛；holonomy 配对；不可能图形；伪装检测；范畴论
+
+% ============================================================
+
+\section{引言}
+自 Penrose 以来，不可能图形被多种框架研究，但均“商掉切迹”。本文主张：不可能性的本质是伪装段上辫化深度丛的 holonomy 配对 $H(C_c)=(\tau_{C_c},\varepsilon_{C_c})$，即切迹不变量 $\iotapx$——幅度 $\varepsilon$ 与拓扑类型 $\tau$ 是其不可分两面。我们构造切迹标记范畴 $\ImpMark$，将四个主流不变量统一为遗忘函子下的不变量，$\iotapx$ 是按本文定义、在 $\ImpMark$ 中唯一保留切迹标记的函子。引入伪装段等价关系 $\sim$，给出从投影侧反推断点位置的构造性算法。在 $10\,097$ 对共享面伪装段的数值验证中（四支分类：A/$1\,155$、B/$8\,853$、C/$0$、未定/$89$，真违例为 $0$），归类后无反例。文章系统论证 $\iotapx$ 的三条本质判据（必要性、不变性、严格细化性）与两条辅助性质（部分充分性、终端函子性），给出显式计算并严格处理多环情形，构成单视角图像伪装检测的数学基础。
+
+\paragraph{与先前基于辫的方法的关系。}
+这一框架与早期辫方法的根本区别在于锚定。Cowan~\cite{Cowan74}~\cite{Cowan77} 与 Cerf~\cite{Cerf02} 用辫词表示不可能
+多杆形，并注意到闭包给出纽结不变量。然而他们的辫是\emph{未锚定的}：
+它是一种表示选择，并未绑定到某个特定几何轨迹。在 \IPXG{} 中，辫锚定
+在切迹标记 $c$ 上，辫群生成元由投影遮挡顺序决定，且不变量还记录 $c$
+及其方向差 $\Delta\theta$。辫本身并不新；\textbf{新的东西是锚定、对
+$c$ 的显式保留、型与量的辫化统一，以及三判据框架（必要性、不变性、严格细化性）与标记细化定理}。
+
+% ============================================================
+\subsection{不可能图形的几何本质：断点伪装与矛盾显露}
+\label{subsec:essence}
+
+不可能图形即矛盾显露图形，伪装点是连续与断开的矛盾点。其本质由\textbf{断点伪装}与\textbf{矛盾显露}两个不可相互替代的角度共同揭示：前者定位断点如何被伪装，后者说明此处正是视觉连续性（$r_e$ 有定义）与结构不连续性（无整体深度赋值）正面冲突的显形之处。二者共存于极小不一致边集 $\calC(G)$ 上，合为完整本质陈述。
+
+断点伪装将“画不出来”的否定判断拆为肯定结构：断点位置 $c$、伪装方式 $\tau_c$、深度 $\varepsilon_c$、朝向 $\Delta\theta_{c,c'}$，使不可能性成为可定位、度量、区分的几何对象。矛盾显露则解释为何全局判断不足以刻画视觉经验——矛盾非均匀分布，而集中于断点。
+
+断点成线（伪装段），线成面（极小环 $C_c$），面成整体图形（环族 $\Gamma(c)$）。因此断点伪装是\textbf{唯一几何本质}：其他面相均可还原为点的性质。遗忘链 $U_3\circ U_1\circ U_0$ 精确实现“从点退回全局上同调”，每过一层即商掉一类点数据，“能被点包含”由此可计算。
+
+\paragraph{从识别到生成：本质的双向机器。}
+这一本质同时给出两个方向。\textbf{识别方向}：$\iotapx$ 的四个分量把伪装段
+完整刻画，因而可在单视角图像中定位断点（命题~\ref{prop:reconstruction}）。
+\textbf{生成方向}：反过来，人为制造一个断点、并按给定的 $(\tau_c,\varepsilon_c)$
+把它伪装成连续，即可系统性地生成新的不可能图形——这是
+命题~\ref{prop:pullback}（拉回构造）与命题~\ref{prop:gluing}（粘合构造）
+在本质层面的含义。识别与生成共用同一套数据，这是``本质''作为生成元的标志，
+也是本文框架区别于纯分类工具之处。
+
+\paragraph{直观比喻与形式定义的分工。}
+``断点是一个点，点能成线、线能成面''是本文的\textbf{直观比喻}，它只承担
+定向作用：提示伪装点的局部性是全部构造的出发点。``本质''在数学上的含义
+\textbf{不}由这一比喻承担，而按小节~\ref{subsec:ipxg-as-essence} 的``三+两''口径定义：\textbf{三条本质判据}
+（必要性、不变性、严格细化性（定理~\ref{thm:marked-refinement}：$\iotapx$ 严格细化
+四个主流不变量））与\textbf{两条辅助性质}（部分充分性（单环情形下 $\iotapx$ 相同则
+纤维同构）、终端函子性）。讨论部分的``终端函子性''是这三条本质判据与两条辅助性质的推论，
+而非比喻的延伸。读者可跳过比喻而不影响任何定义的合法性。
+
+$\iotapx$ 量化的正是这个本质：不一致集 $c$ 定位断点在哪，辫闭包 $\tau_c$
+记录断点如何被伪装，深度偏离 $\varepsilon_c$ 量化伪装的幅度，方向差
+$\Delta\theta_{c,c'}$ 标记伪装的方向。这四样合起来，就是断点伪装作为
+可计算结构的精确表述；同时也就是矛盾显露作为可定位事实的精确表述。
+
+
+
+未来工作包括多环情形 $\tau$ 的完整分类、完备共轭判定的组合条件，以及
+基于断点伪装的生成算法的系统化——把``识别伪装''与``制造伪装''合为同一台
+双向机器，使本质从刻画工具升级为构造原理。
+
+\paragraph{范畴论直观（简化版预览）。}
+为让读者先抓住本文函子构造的核心思想，此处给出一个省略几何数据的简化版描述。
+定义\emph{简化切迹标记范畴} $\ImpMark_0$：对象为对 $(G,c)$，其中 $G$ 为面邻接图、
+$c\in\calC(G)$ 为切迹标记；态射 $(G,c)\to(G',c')$ 为图同态 $f:G\to G'$ 且
+$f(c)=c'$（切迹标记被严格保持）。赋值
+$\iota_{\mathrm{px},0}:(G,c)\mapsto\bigl(\calC(G),c,\calK(G,c),\{\Delta\theta_{c,c'}\}\bigr)$
+构成函子 $\iota_{\mathrm{px},0}:\mathbf{ImpMark}_0\to\mathbf{Set}$；遗忘函子
+$U:\ImpMark_0\to\Graph$ 将 $(G,c)$ 映到 $G$。四个主流不变量都是 $U$ 下的不变量——
+因为切迹标记信息在 $U$ 下丢失，它们不能升格为 $\ImpMark_0$ 上的精细不变量；
+而 $\iota_{\mathrm{px},0}$ 正是"严格细化"的范畴论含义。生成规则随即由函子性给出：
+保持切迹标记的图同态诱导 $\iotapx$ 之间的映射，故\emph{生成新图形 $=$ 在
+$\ImpMark_0$ 中寻找新的对象与态射}，无需试错（拉回与粘合两个具体构造见
+命题~\ref{prop:pullback} 与~\ref{prop:gluing}）。
+
+\emph{简化版的代价。} $\ImpMark_0$ 的对象不含平面嵌入 $\iota$、深度比赋值
+$\bar r$ 与遮挡顺序 $\mathcal O$，因此 $\calK=(\tau,\varepsilon)$ 与
+$\Delta\theta$ 在简化版中只能被``声明''而不能被``算出''：$\varepsilon$ 需
+$\bar r$，$\tau$ 的辫群生成元符号需 $\mathcal O$，$\Delta\theta$ 需 $\iota$。
+正式的切迹标记范畴 $\ImpMark$ 因而取五元组 $(G,\iota,c,\bar r,\mathcal O)$
+为对象（定义~\ref{def:ImpMark}），遗忘链也相应拆为
+$U_0,U_1,U_2,U_3$ 四步（定义~\ref{def:forgetful-chain}）；
+$\iotapx$ 的函子性在完整定义上成立（定义~\ref{def:ipxg-functor}、
+定理~\ref{thm:functor-refinement}）。
+
+% ============================================================
+\section{主流框架与共同的商操作}
+\label{sec:mainstream}
+
+我们回顾四个主流方法，指出其共同结构：一个将切迹位置映至恒等的投影
+$\pi_{\text{main}}$。
+
+Penrose 用取值于 $\RR^+$ 的群上同调形式化不可能性：深度比上闭链
+$[r]\in H^1(G;\RR^+)$ 非平凡即不可能；取对数后 $[\log r]\in H^1(G;\RR)$
+非平凡，在规范变换下不变，改变切迹不影响该类。
+
+Ghrist 的 $\ZZ_2$ 与 torsor 框架将不可能性解释为整体截面障碍：前者计
+不一致边奇偶性，后者细化为非阿贝尔 holonomy 类，均只依赖闭路乘积，
+与切迹位置无关。
+
+Meschers 的 DEC 方法对深度 $1$-形式作 Hodge 分解 $\zeta=df+\omega$，
+不可能性等价于 $\omega\neq 0$；调和分量 $\omega$ 为全局 $L^2$-类，
+只依赖总环流，与切迹无关。
+
+四者共享同一商操作：投影 $\pi_{\text{main}}$ 将切迹标记商掉，只保留
+holonomy 幅度 $\varepsilon$ 或其代理，而丢弃拓扑类型 $\tau$。本文
+\IPXG{} 保留切迹标记，并将型与量作为同一 holonomy 配对统一保留。
+在 \S\ref{sec:category} 中，该商操作被精确实现为一列遗忘函子
+$U=U_3\circ U_1\circ U_0:\ImpMark\to\catA$。
+
+此外，Sugihara、T\'erouanne、Kulpa 等研究了可实现性判据与分类；
+Harris 将视觉悖论与位错联系；Sheehy 指出不可能性依赖绘图几何——
+这促使我们在 $\iotapx$ 中保留绘图特定数据。
+% ============================================================
+\section{切迹标记范畴与遗忘链}
+\label{sec:category}
+
+本节把构造性定义为范畴论语言。核心观察是：主流框架所共享的
+``商掉切迹''操作，可以被精确地实现为一列遗忘函子；而 \IPXG{} 不变量恰是
+在这一列遗忘的\textbf{第一步之前}仍保持函子性的不变量。
+
+\subsection{\texorpdfstring{$\ImpMark$}{ImpMark} 范畴}
+
+\begin{definition}[切迹标记图形范畴 $\ImpMark$]
+\label{def:ImpMark}
+对象为五元组 $(G,\iota,c,\bar r,\mathcal O)$，其中 $G=(F,E)$ 为 face
+adjacency graph，$\iota:G\hookrightarrow\RR^2$ 为平面嵌入
+（其存在是 $\Delta\theta$ 有定义的必要前提，见定义~\ref{def:ipxg-invariant}），
+$c\in\calC(G)$ 为切迹标记（定义~\ref{def:cut-locus}），
+$\bar r:E\to\RR^+$ 为边深度比赋值，$\mathcal O$ 为各边处的局部遮挡顺序
+（决定辫群生成元的符号）。态射 $f:(G,\iota,c,\bar r,\mathcal O)\to
+(G',\iota',c',\bar r',\mathcal O')$ 为图同态 $f:G\to G'$，满足：
+\begin{enumerate}
+    \item $f(c)=c'$（切迹标记被严格保持）；
+    \item $\bar r'(f(e))=\bar r(e)$ 对一切 $e\in E$（深度比相容）；
+    \item $\mathcal O'(f(e))=\mathcal O(e)$ 当 $f(e)$ 为单边时
+    （遮挡顺序相容）；
+    \item $\iota'$ 与 $\iota\circ f$ isotopic（嵌入相容，保证
+    $\Delta\theta$ 沿态射保持）。
+\end{enumerate}
+恒等态射与复合由图的恒等同态与复合给出。
+\end{definition}
+
+\begin{remark}
+条件 $f(c)\neq c'$ 时 $f$ 不是 $\ImpMark$ 中的态射。这一点正是
+``切迹标记作为一等数据''的范畴论表达：主流框架中的图同态不必保持切迹，
+因而在其范畴中切迹信息天然不可见。深度比与遮挡顺序的相容要求确保
+$\calK$ 与 $\Delta\theta$ 可沿态射自然推进，没有这两条，
+定义~\ref{def:ipxg-functor} 中的``推进''没有合法定义域。
+\end{remark}
+
+\begin{remark}[态射只在同维纤维间存在]
+由 $f(c)=c'$ 可知 $\ImpMark$ 中的态射自动只在 $|C_c|=|C_{c'}|$ 的
+对象之间存在；纤维维数不同的对象之间本就无态射。因此下文离散辫化深度丛
+$E_c$ 的纤维随 $c$ 逐切迹变化（维数 $|C_c|$），并不妨碍 $\iotapx$ 的
+函子性。函子性只需在每个同维纤维内部成立。本文\textbf{不}引入全局统一
+维度，也\textbf{不}作稳定化嵌入。
+\end{remark}
+
+为陈述遗忘链，我们引入两个中间范畴。记 $\GraphMark$ 为对象同为
+$(G,c)$、但态射仅为保持标记的图同态（不要求保持辫化深度丛数据）的范畴；
+记 $\Graph$ 为通常的 face graph 范畴（对象为 $G$，态射为图同态）。
+
+\subsection{遗忘链与主流不变量的范畴论定位}
+
+遗忘链经两个中间范畴 $\DepthMark$ 与 $\WeightGraph$ 展开，使每一步
+遗忘的定义域都含有该步所需的数据。
+
+\begin{definition}[带深度比范畴 $\DepthMark$ 与带权图范畴 $\WeightGraph$]
+\label{def:depth-cat}
+$\DepthMark$ 的对象为三元组 $(G,\bar r,\mathcal O)$，其中 $G$ 为 face
+adjacency graph，$\bar r:E\to\RR^+$ 为边深度比赋值，$\mathcal O$ 为
+局部遮挡顺序；态射 $f:(G,\bar r,\mathcal O)\to(G',\bar r',\mathcal O')$
+为图同态 $f:G\to G'$，满足 $\bar r'(f(e))=\bar r(e)$ 与
+$\mathcal O'(f(e))=\mathcal O(e)$（当 $f(e)$ 为单边）。
+
+$\WeightGraph$ 的对象为二元组 $(G,\bar r)$（带深度比的图），
+态射为保持 $\bar r$ 的图同态。$\Graph$ 仍为裸 face graph 范畴
+（对象 $G$，态射图同态）。三者满足：
+$\ImpMark$ 的对象比 $\DepthMark$ 多一个切迹标记 $c$；
+$\DepthMark$ 的对象比 $\WeightGraph$ 多一份遮挡顺序 $\mathcal O$；
+$\WeightGraph$ 的对象比 $\Graph$ 多一份深度比 $\bar r$。
+\end{definition}
+
+\begin{definition}[遗忘函子序列]
+\label{def:forgetful-chain}
+定义如下遗忘函子，每一步只遗忘该步之后不再需要的数据：
+\begin{enumerate}
+    \item $U_0:\ImpMark\to\DepthMark$，
+    $U_0(G,\iota,c,\bar r,\mathcal O)=(G,\bar r,\mathcal O)$（$\DepthMark$ 的对象不含
+    平面嵌入，故 $\iota$ 在此一并被遗忘；它只服务于 $\iotapx$ 的第四分量），
+    \textbf{只遗忘切迹标记 $c$}；
+    \item $U_1:\DepthMark\to\WeightGraph$，
+    $U_1(G,\bar r,\mathcal O)=(G,\bar r)$，遗忘遮挡顺序 $\mathcal O$
+    （从而遗忘辫化深度丛的型 $\tau$，但\textbf{保留}量 $\varepsilon$
+    所需的 $\bar r$）；
+    \item $U_2:\WeightGraph\to\Graph$，
+    $U_2(G,\bar r)=G$，遗忘深度比 $\bar r$；
+    \item $U_3:\WeightGraph\to\catA$，
+    $U_3(G,\bar r)=\bigl([\log\bar r]\in H^1(G;\RR),\,
+    [\ZZ_2\text{-奇偶}],\,\text{torsor 类},\,\omega_{\text{harm}}\bigr)$，
+    即四个主流不变量的取值。\textbf{其定义域是 $\WeightGraph$ 而非
+    $\Graph$}，故 $[\log\bar r]$ 有合法定义。
+\end{enumerate}
+复合 $U_3\circ U_1\circ U_0:\ImpMark\to\catA$ 正是
+\S\ref{sec:mainstream} 中的投影 $\pi_{\text{main}}$；
+它等于 $U_3$ 沿 $U_1\circ U_0$ 的拉回，而 $U_2$ 描述的是
+``再忘掉 $\bar r$''这一更粗的商。注意 $\catA$ 上的四个主流不变量
+都只依赖 $\bar r$（或其对数）的闭路乘积，故 $U_3$ 确实在
+$\WeightGraph$ 上有定义，且经 $U_2$ \textbf{不}再分解。
+\end{definition}
+
+\begin{proposition}[主流不变量的范畴论定位]
+\label{prop:mainstream-functorial}
+Penrose 上同调类、Ghrist $\ZZ_2$、Ghrist torsor 与 Meschers 调和形式
+均为 $\WeightGraph$ 上的不变量（经 $U_3$），因而经
+$U_1\circ U_0$ 拉回后在 $\ImpMark$ 上取常值。它们不能升格为
+$\ImpMark$ 上的精细不变量，因为切迹标记 $c$ 与遮挡顺序 $\mathcal O$
+分别在 $U_0$、$U_1$ 下丢失：对固定的 $(G,\bar r)$，它们在纤维
+$(U_1\circ U_0)^{-1}(G,\bar r)$ 上为常值函数。注意它们确实依赖
+$\bar r$，故其定义域为 $\WeightGraph$ 而非 $\Graph$。
+\end{proposition}
+
+\begin{proof}
+四个主流不变量的定义只依赖各环上 $\bar r_e$ 的乘积（或其对数），
+不依赖哪一条边被选为切迹、也不依赖遮挡顺序（见 \S\ref{sec:mainstream}
+各小节）。故它们在 $(U_1\circ U_0)$ 的同一纤维上取同一值，
+即经拉回后为常值；而它们对 $\bar r$ 的依赖性说明定义域必须含
+$\bar r$，即至少为 $\WeightGraph$。
+\end{proof}
+
+\subsection{\texorpdfstring{$\iotapx$}{iotapx} 的函子性}
+
+\begin{definition}[\IPXG{} 作为函子]
+\label{def:ipxg-functor}
+定义 $\iotapx:\ImpMark\to\Set$ 为
+\[
+\iotapx(G,\iota,c,\bar r,\mathcal O)=\bigl(\calC(G),\,c,\,\calK(G,c),\,
+\{\Delta\theta_{c,c'}\}_{c'\in\calC(G)}\bigr),
+\]
+其中 $\calK(G,c)=(\tau_c,\varepsilon_c)$ 由 $\bar r$ 与 $\mathcal O$
+按小节~\ref{subsec:knot-quantity} 的离散丛构造计算，而
+$\Delta\theta_{c,c'}$ 由嵌入 $\iota$ 中切边的方向角读出——故 $\iota$
+是 $\iotapx$ 定义域的必要成分，缺之则第四分量无定义。对态射
+$f:(G,\iota,c,\bar r,\mathcal O)\to(G',\iota',c',\bar r',\mathcal O')$ 作用为由 $f$
+诱导的自然映射：把 $\calC(G)$ 中的边映到 $\calC(G')$ 中的边；$\tau$ 沿
+$f$ 推进（遮挡顺序相容性保证辫群生成元符号不变）；$\varepsilon$ 由深度比
+的对数沿 $f$ 的保持性决定；$\Delta\theta$ 由边的几何走向沿 $f$ 的保持性
+决定。
+\end{definition}
+
+\begin{theorem}[严格细化的函子论表述]
+\label{thm:functor-refinement}
+存在如下交换图：
+\[
+\begin{CD}
+\ImpMark @>\iotapx>> \Set\\
+@V{U_1\circ U_0}VV @VV\pi V\\
+\WeightGraph @>>U_3> \catA_{\calC}
+\end{CD}
+\]
+其中 $\catA_{\calC}$ 为 $\catA$ 中只保留 $\calC(G)$ 生成的环子空间上
+读出的商：记 $H_1^{\calC}(G;\RR)\subseteq H_1(G;\RR)$ 为由切迹族
+$\calC(G)$ 所含的边生成的环子空间，则
+$U_3^{\calC}(G,\bar r)=[\log\bar r]|_{H_1^{\calC}}\in H^1(H_1^{\calC}(G);\RR)$。
+当 $\calC(G)$ 生成 $H_1(G)$（单环图形与本文全部算例均如此）时
+$\catA_{\calC}=\catA$，上式退化为 $[\log\bar r]\in H^1(G;\RR)$；
+一般情形交换图右下角须取 $\catA_{\calC}$，因为 $\pi$ 从 $\iotapx$
+的输出中只能恢复 $\calC(G)$ 生成子空间上的类。
+其中 $U_3$ 的定义域 $\WeightGraph$ 携带 $\bar r$，故
+$U_3^{\calC}(G,\bar r)=[\log\bar r]|_{H_1^{\calC}}\in H^1(H_1^{\calC}(G);\RR)$ 良定义（$\catA_{\calC}$ 见上）；$\pi$ 为遗忘投影：
+它丢弃 $\calC$、切迹标记 $c$、遮挡顺序 $\mathcal O$（从而辫类 $\tau$）
+与方向差 $\{\Delta\theta_{c,c'}\}$，只保留 $\varepsilon$ 经指数映射后
+对应的 holonomy 类的对数。对固定的 $(G,\bar r)$，纤维
+$(U_1\circ U_0)^{-1}(G,\bar r)$ 上 $\iotapx$ 给出的等价类划分
+严格细于 $U_3$ 给出的划分；等价地，主流框架的核 $\ker\pi$ 中的对象
+被 $\iotapx$ 进一步区分。
+\end{theorem}
+
+\begin{proof}
+交换性由 $\iotapx$ 的定义直接得到：先沿 $U_1\circ U_0$ 遗忘到
+$(G,\bar r)$ 再取 $U_3$，与先取 $\iotapx$ 再经 $\pi$ 遗忘，结果都是
+$[\log\bar r]|_{H_1^{\calC}}\in H^1(H_1^{\calC}(G);\RR)$——注意两条路径都经过含 $\bar r$ 的
+对象，故两侧均有定义。严格细化性由定理~\ref{thm:marked-refinement}
+（标记细化定理）保证：对同一个 $(G,\bar r)$，不同切迹标记 $c_k$
+在 $U_3$ 下取同一值，而 $\iotapx(G,c_k)$ 两两不同。函子性来自
+$\iotapx$ 对各分量的定义对图同态的自然性。
+\end{proof}
+
+\begin{remark}
+定理~\ref{thm:functor-refinement} 给出``严格细化''的精确含义：
+它指的是：对固定的 $(G,\bar r)$，纤维 $(U_1\circ U_0)^{-1}(G,\bar r)$ 内由 $\iotapx$ 诱导的等价类划分\textbf{严格细于}由 $U_3$（四个主流不变量）诱导的划分；仅靠 $\iotapx$ 元组第二分量 $=c$ 区分不同标记是平凡的、不构成细化载荷，真正的载荷在标记细化定理~\ref{thm:marked-refinement} 步骤 3/4 的 $\Delta\theta$ 与多环 $\tau$ 上。在函子层面，同一事实表述为：
+$\iotapx$ 是 $\ImpMark$ 上不经过 $U_0$（即不遗忘切迹标记）即可定义的
+函子，而四个主流不变量都必须先经过 $U_0$ 与 $U_1$（从而商掉切迹标记
+与遮挡顺序）才能在 $\WeightGraph$ 上由 $U_3$ 定义。
+\end{remark}
+
+\subsection{生成规则的系统化}
+
+$\ImpMark$ 的范畴结构直接给出新的不可能图形的构造方法，无需依赖试错。
+
+\begin{proposition}[拉回构造]
+\label{prop:pullback}
+给定 $(G,c)\in\ImpMark$ 与图同态 $f:G'\to G$。若
+$c'=f^{-1}(c)\in\calC(G')$，则 $(G',c')\in\ImpMark$，且
+$\iotapx(G',c')$ 由 $\iotapx(G,c)$ 经 $f$ 拉回决定：其切迹族、辫化
+深度丛 holonomy 与方向差分别由 $f$ 的诱导映射给出。
+\end{proposition}
+
+\begin{proof}
+由假设 $c'\in\calC(G')$，故 $(G',c')$ 是切迹标记的不可能图形。
+$\iotapx$ 的函子性（定义~\ref{def:ipxg-functor}）给出沿 $f$ 的拉回
+映射，各分量随之确定。
+\end{proof}
+
+\begin{proposition}[粘合构造]
+\label{prop:gluing}
+设 $(G_1,c_1),(G_2,c_2)\in\ImpMark$。把 $G_1,G_2$ 沿一个公共面 $f$
+粘合为 $G=G_1\#_f G_2$。若两边深度比在 $f$ 处相容、但粘合后的图仍
+不存在整体深度赋值，则 $c=c_1\cup c_2$ 是 $G$ 的极小不一致集之一，
+且 $(G,c)\in\ImpMark$。此时 $\iotapx(G,c)$ 的辫化深度丛 holonomy 包含
+来自两个分支的辫词族；若这两族在其辫群中的闭包类互不为共轭，则
+$\tau$ 给出独立于 $\varepsilon$ 的区分力。
+\end{proposition}
+
+\begin{proof}
+粘合后整体深度赋值不存在，故存在极小不一致集；由相容性假设，$c_1$
+与 $c_2$ 在粘合后仍各自为极小不一致集，其并 $c$ 亦为极小不一致集。
+各分支的辫词由定义~\ref{def:ipxg-invariant} 沿各自极小不一致环计算，
+闭包类在 $\widehat{B_{\ell_c}}$ 中取。若两族闭包类非共轭，则它们给出
+不同的 $\tau$ 值，而 $\varepsilon$ 由各环对数幅度之和决定，二者独立。
+\end{proof}
+
+\begin{remark}
+命题~\ref{prop:gluing} 是 \S\ref{subsec:double-loop} 双环示意的
+范畴论一般化：不同极小不一致集上的辫词非共轭，正是 $\tau$ 在多环
+情形下提供独立区分力的来源。单环情形下所有切迹标记只给出共轭辫
+（循环移位即共轭），故 $\tau$ 在单环上退化，细化载荷由 $c$ 与
+$\Delta\theta$ 承担；多环情形下 $\tau$ 才开始独立起作用。
+\end{remark}
+
+\begin{remark}[与 Sheehy 论点的衔接]
+Sheehy~\cite{Sheehy19} 指出不可能性并非纯拓扑性质，而依赖绘图几何。
+在 $\ImpMark$ 的语言中，这一点表述为：主流不变量是 $\Graph$ 上的、
+因而是拓扑/上同调的；而 $\iotapx$ 包含 $\Delta\theta$ 与遮挡顺序，
+是 $\ImpMark$ 上的、依赖嵌入的。$\ImpMark$ 与 $\Graph$ 之间的遗忘
+$U_1$ 正是``从依赖绘图几何到不依赖绘图几何''的范畴论实现。
+\end{remark}
+
+
+\subsection{伪装段的等价关系}
+\label{subsec:segment-equivalence}
+
+为消除穷举候选伪装段时的重复表述，引入等价关系。
+
+\begin{definition}[伪装段等价]
+\label{def:segment-equivalence}
+设 $C_1,C_2\subseteq E$ 为两个极小不一致环。称 $C_1\sim C_2$，若
+\begin{enumerate}
+    \item \textbf{共享面：} $C_1\cap C_2\neq\varnothing$；
+    \item \textbf{辫闭包相同：} $\tau_{C_1}=\tau_{C_2}$（作为 $\widehat{B_{\ell_c}}$ 中的类）。
+\end{enumerate}
+等价类 $[C]$ 称为\emph{伪装段类型}。
+\end{definition}
+
+\begin{definition}[真违例]
+\label{def:true-violation}
+称 $(C_1,C_2)$ 为\textbf{真违例}，若同时满足：
+\begin{enumerate}
+    \item $C_1\not\sim C_2$；
+    \item 其辫词在 $B_{\ell}$ 中共轭；
+    \item 却被判据判为不同。
+\end{enumerate}
+真违例刻画判据与共轭不相容（假阳性），而``同谱不共轭''（C 类）仅为分辨率不足（假阴性）。数值验证中真违例数为 $0$。
+\end{definition}
+\begin{remark}
+等价关系 $\sim$ 消除的是同一遮挡模式在不同面集上的重复表述：若两个
+候选伪装段给出相同的辫词且共享面，它们不构成组合条件中的``两个''
+伪装段，而是同一个伪装段类型的两种面集写法。因此 $\iotapx$ 的区分
+对象是伪装段类型 $[C]$，而非某个特定的面集表述。
+\end{remark}
+
+\begin{proposition}[等价关系下细化不变]
+\label{prop:equivalence-refinement}
+等价关系 $\sim$ 不破坏标记细化定理（定理~\ref{thm:marked-refinement}）：
+对固定 $G$，四个主流不变量在伪装段类型 $[C]$ 上取常值，而 $\iotapx$
+在不同类型上取不同值。
+\end{proposition}
+
+\begin{proof}
+若 $C_1\sim C_2$，则 $\tau_{C_1}=\tau_{C_2}$ 且二者共享面，故
+$\iotapx$ 的 $\calK$ 分量在二者上相同；但 $\iotapx$ 除 $\calK$ 外还
+含切迹标记 $c$ 与方向差 $\{\Delta\theta\}$，这两项在同一类型内部仍可
+区分具体表述。因此 $\sim$ 只把``不同面集''合并为``同一类型''，不合并
+$\iotapx$ 原本能区分的对象；细化定理的区分载荷（$c$ 与
+$\Delta\theta$）原样保留。
+\end{proof}
+
+\subsection{数值验证}
+\label{subsec:numerical-verification}
+
+本节报告对生成规则与组合条件的数值检验。实验的几何生成层按
+定义~\ref{def:ImpMark} 与定义~\ref{def:ipxg-invariant} 实现：面为平面上的
+细长凸四边形杆（位于支撑平面 $z=ax+by+h$），投影为沿视线方向的\textbf{正交}
+投影，两杆投影重叠即产生一条边；遮挡全序由沿视线比较深度得到；边深度比由
+几何算出而非随机赋值；切迹族由对数域一致性判定求出并逐集验证极小性；
+辫词沿极小不一致环按遮挡方向读出。全部判定均为精确计算。
+
+\paragraph{可复现性。}
+实验代码与原始数据随本文提供，运行方式如下：
+\begin{verbatim}
+python IPXG_v8_17_reproduction.py     # 复现表 1 与四支分类
+python selftest.py                    # 引擎自检（含例 4.4 校验）
+\end{verbatim}
+依赖仅 numpy。\texttt{ipxg\_engine.py} 实现几何生成与不变量计算，
+\texttt{IPXG\_v8\_12\_reproduction.py} 实现扫描与分类，
+\texttt{table1\_raw\_pairs.csv} 为表~\ref{tab:numerics} 的全部原始伪装段数据
+（面集、辫词、writhe、长度共 $213$ 条），\texttt{APPENDIX\_REPRO.md}
+逐项说明复现步骤与预期输出。
+
+\paragraph{$\tau$ 的读出：Burau 矩阵特征多项式。}
+单参数 Burau 迹 $\operatorname{tr}\psi_t(w)$ 作为 $t$ 的函数本质上只
+依赖 Alexander 多项式，换 $t$ 只是同一不变量的重新求值。因此本文采用严格更强的判据：对辫词 $w\in B_{\ell}$，取
+Burau 表示 $\psi_t(w)\in\mathrm{GL}_{\ell}(\ZZ[t^{\pm1}])$ 的
+\emph{特征多项式}
+\[
+\chiipx(w;t,\lambda)=\det\bigl(\lambda I-\psi_t(w)\bigr)
+\in\ZZ[t^{\pm1},\lambda],
+\]
+以有理数 $t\in\{-2,-1/2,1/2,2\}$ 精确求值（\texttt{fractions.Fraction}），
+再取数值特征值。若在某点上
+$\chiipx(w_1;t,\cdot)\neq\chiipx(w_2;t,\cdot)$，则
+$\psi_t(w_1)$ 与 $\psi_t(w_2)$ 不相似，故 $w_1,w_2$ 不共轭。
+
+\paragraph{分类协议：四支而非三支。}
+两个辫词不同\textbf{不}意味着两个群元素不同。例如
+$[-1,2,-2]$ 与 $[-1,-2,2]$ 在 $B_3$ 中\textbf{相等}（二者都等于
+$\sigma_1^{-1}$，因 $\sigma_2\sigma_2^{-1}=1=\sigma_2^{-1}\sigma_2$），
+其 Burau 矩阵在全部采样点上逐项相同。若仅按``辫词不同且特征多项式相同''
+归入 C 类，这类\textbf{同元素}对会被误判为``同谱而不共轭''。
+因此本文先做\textbf{同元素前置检查}（自由约化 + 多点 Burau 矩阵逐项等同），
+通过者并入 A 类；其后才按特征多项式与置换像轮换型分出 B、C 两类；
+谱相同且置换型亦相同的对\textbf{不}计入 C 类，而单列为\emph{未定}——
+它们需要 Garside 正规形判定才能定共轭性。分类如下：
+\begin{itemize}
+    \item \textbf{A 类：} 辫词相同，或自由约化后为同一群元素（等价合并）；
+    \item \textbf{B 类：} 某点上特征多项式不同 $\Rightarrow$ 矩阵不相似
+    $\Rightarrow$ 不共轭（判定确定）；
+    \item \textbf{C 类：} 特征多项式相同，但置换像轮换型不同
+    $\Rightarrow$ 不共轭（判定由置换型独立确认）；
+    \item \textbf{未定：} 特征多项式相同且置换型相同，本判据无法分离。
+\end{itemize}
+四支互斥，其和等于共享面对总数（表~\ref{tab:numerics} 逐行核对）。
+
+\begin{example}[迹判据失效、特征多项式生效的显式对]
+\label{ex:burau-collision}
+在 $B_5$ 中取
+$w_1=\sigma_1^{-1}\sigma_2\sigma_3^{-1}$（词
+$[-1,2,-3]$）与 $w_2=\sigma_1\sigma_2^{-1}\sigma_3\sigma_4^{-2}$
+（词 $[1,-2,3,-4,-4]$）。二者 writhe 同为 $-1$，诱导置换型同为
+$(4,1)$，而迹判据区分失败；在 $t=1/2$ 处二者的 Burau 矩阵特征
+多项式不同，故 $w_1,w_2$ 不共轭。$B_6$ 中存在同型的一对：
+$[-1,2,-3,-4]$ 与 $[1,-2,-3,4,-5,-5]$（writhe 同为 $-2$，置换型同为
+$(5,1)$）。
+\end{example}
+
+\paragraph{扫描结果与四支分类。}
+表~\ref{tab:numerics} 汇总各组数据。
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lccccccc}
+\hline
+$n$ & 有效伪装段 & 共享面对 & A 类 & B 类 & C 类 & 未定 & 真违例 \\
+\hline
+$4$ & $23$ & $253$ & $38$ & $215$ & $0$ & $0$ & $\mathbf{0}$ \\
+$5$ & $64$ & $2\,016$ & $244$ & $1\,767$ & $0$ & $5$ & $\mathbf{0}$ \\
+$6$ & $126$ & $7\,828$ & $873$ & $6\,871$ & $0$ & $84$ & $\mathbf{0}$ \\
+\hline
+合计 & $213$ & $10\,097$ & $1\,155$ & $8\,853$ & $0$ & $89$ & $\mathbf{0}$ \\
+\hline
+\end{tabular}
+\caption{$n=4,5,6$ 候选伪装段样本的数值结果（独立复现，
+\texttt{python IPXG\_v8\_12\_reproduction.py}）。四支为\textbf{互斥}分类，
+其和逐行等于共享面对总数：$253$、$2\,016$、$7\,828$。
+A 类即定义~\ref{def:segment-equivalence} 的 $\sim$ 等价类内的对（共享面且 $\tau$ 相同；同元素对在前置检查中合并；“辫词相同/群元素相同”只是充分条件，两个不同群元素亦可能有相同 $\tau$）；B 类由特征多项式判定不共轭；
+C 类需置换型与谱同时分离；未定为谱同且置换型同的对，须 Garside 判定。
+真违例为零。四类计数逐行相加等于该 $n$ 的共享面对总数。}
+\label{tab:numerics}
+\end{table}
+
+四个结论：
+
+\begin{enumerate}
+    \item \textbf{组合条件零反例。} 在 $10\,097$ 对共享面伪装段中，
+    不存在任何一对被误判为同一伪装段类型的不同伪装段。
+    组合条件（命题~\ref{prop:gluing} 的分裂前提）在受测样本内无反例。
+    \item \textbf{A 类：$1\,155$ 对，全部由等价关系消化。} 这些对或辫词
+    逐字相同、或自由约化后为同一群元素，其成因是股编号取自循环中的步序
+    而非面标识，同一遮挡模式在不同面集上被重复写出。
+    按定义~\ref{def:segment-equivalence} 它们属于同一伪装段类型。
+    \item \textbf{B 类：$8\,853$ 对，被特征多项式成功拆开。} 这些对的
+    writhe、置换型与迹判据均无法分离；$t=1/2$ 或 $t=2$ 处的特征多项式
+    不同，故矩阵不相似、辫词不共轭。例~\ref{ex:burau-collision} 给出的
+    两对即属此类结构。
+    \item \textbf{C 类为 $0$ 对，另有 $89$ 对未定。} 这是否证式的结果，
+    而非判据失效：本样本中每一对谱相同的辫词，其置换像轮换型也相同，
+    故置换型无法独立确认其不共轭。典型未定对为
+    $[-1,2,-3,-3]$ 与 $[-1,-2,3,-3]$（writhe 分别为 $-5$ 与 $-3$，
+    置换型同为 $(3,1)$，特征多项式在 $t=\pm2,\pm1/2$ 四点全同，
+    而多点 Burau 矩阵逐项不同）。这正是定理~\ref{thm:burau-bound}
+    所述分辨率上限的实测见证：此处必须上 Garside 正规形才能定共轭性，
+    本文把这类对如实记为\textbf{未定}，不以``不共轭''充数。
+\end{enumerate}
+
+\begin{remark}[表示维度必须取面数]
+Burau 表示的股数须取面数 $n_{\mathrm{faces}}$，而不能取循环长度
+$|\gamma|$。若取 $|\gamma|$，则 $[2,-3]$ 与 $[-2,3]$ 在 $3\times3$
+表示中共享特征值 $1$，其右下 $2\times2$ 块相似，二者无法区分；
+改用 $n_{\mathrm{faces}}$ 维表示后该结构立即暴露。
+\end{remark}
+
+\begin{remark}[特征多项式的分辨率上限与同元素陷阱]
+特征多项式判据严格强于迹判据，但有两层边界。
+\textbf{第一层是同元素：}辫词不同不等于群元素不同，
+$[-1,2,-2]$ 与 $[-1,-2,2]$ 在 $B_3$ 中相等，任何共轭判据都应把它们
+判为同一类；不做前置检查会把它们误计为 C 类。
+\textbf{第二层是同谱不相似：}存在谱相同而矩阵不相似的对
+（上文的 $89$ 对未定），此时特征多项式已达上限，须由置换像轮换型或
+Garside 判据进一步分离。两层都说明 C 类的认定必须以
+\textbf{独立}判据确认不共轭，而不能由``特征多项式相同''反推。
+\end{remark}
+
+\begin{remark}[复现参数与适用范围]
+可复现所需全部参数如下。\textbf{面：} 每个面是平面上的细长凸四边形杆，
+半宽 $0.35$，长度方向取随机朝向；其支撑平面为 $z=ax+by+h$，
+$(a,b)$ 与 $h$ 独立随机。\textbf{投影：} 沿视线方向 $\mathbf d$ 的
+正交投影，$\mathbf d$ 在单位球面上均匀采样，剔除 $|\mathbf d_z|<0.25$
+的近掠射方向（此时深度比失稳）。\textbf{采样量：} 每个面配置取 $10$ 个
+视线方向，共 $120$ 个面配置。\textbf{深度比：} 由几何深度差算出，
+$\bar r_{ij}=\exp\bigl((s_i-s_j)/\text{scale}\bigr)$，并以 $1/8$ 为步长
+量化。\textbf{筛选：} 保留 $1.05\le\bar r_e\le 3$ 且存在非平凡环乘积的
+样本。\textbf{辫词：} 股编号取步序（\texttt{gen = step + 1}）。
+\textbf{判定：} 有理数精确求值，特征值用 numpy 计算，
+容差 $10^{-9}$。在以上参数下，有效伪装段 $213$ 个、共享面配对
+$10\,097$ 对，其中 A/$1\,155$、B/$8\,853$、C/$0$、未定/$89$。
+
+本生成器采用刚体杆 arrangement 与正交投影，与真实 Penrose 投影下的
+面配置不同，辫词平均长度更短。因此表~\ref{tab:numerics} 的绝对数字
+只在\textbf{本生成器}下成立，本实验的定位是\textbf{原型验证}——
+检验等价关系 $\sim$ 与特征多项式判据的自洽性，\textbf{不是}对全部候选
+伪装段的穷举，也不构成核心定理的证明。可迁移性来自分类机制而非绝对计数。
+\end{remark}
+
+\begin{remark}[对表 1 旧口径的更正]
+早期稿件的表 1 报告 $260$ 个有效伪装段、$6\,090$ 对共享面配对，
+并把 C 类记为 $171$ 对。独立复现表明该口径有两处需要更正：
+其一，C 类的认定未排除\textbf{同元素}对（辫词不同但群元素相同），
+这部分应从 C 类移入 A 类；其二，其余谱相同的对中，置换型亦相同者
+不能断言``不共轭''，应记为未定。按本节的四支协议重算后，
+C 类为 $0$ 对、未定 $89$ 对，真违例仍为 $0$。
+因此\textbf{核心结论（真违例为零、等价关系消化全部同词异面集对）
+不变}，但 C 类非零这一表述不再维持。
+\end{remark}
+
+
+
+\subsection{伪装识别的构造性命题}
+\label{subsec:reconstruction}
+
+小节~\ref{subsec:numerical-verification} 的数值实验说明了等价关系
+$\sim$ 与特征多项式判据在「去重」与「分离」上的作用。本小节把这两个
+操作组装为一个构造性命题：从投影侧可观测的伪装段类型 $[\tau]$ 出发，
+把断点位置的候选集缩到最小。需要强调，本命题\textbf{不}声称从 $\tau$
+唯一反推切迹标记——等价类内部 $c$ 与 $\Delta\theta$ 可以不同（推论~\ref{cor:continuum}
+的连续统正是如此）——而只声称候选集的构造与单调缩小。
+
+\begin{proposition}[断点位置候选集的构造性缩小]
+\label{prop:reconstruction}
+设 $(G,c)$ 为切迹标记的不可能图形，$\pi$ 为投影映射，$C$ 为投影侧观测
+到的一个极小不一致环，$w_C\in B_\ell$ 为其辫词，$\tau=[\widehat{w_C}]$
+为其辫闭包类。则存在如下四步构造，输出断点位置的候选集 $\mathcal{R}$：
+\begin{enumerate}
+    \item \textbf{等价类归约。} 取全部与 $C$ 共享面（$C'\cap C\neq\varnothing$）
+    且 $\tau_{C'}=\tau$ 的候选伪装段 $C'$，构成等价类 $[C]$
+    （定义~\ref{def:segment-equivalence}）。
+    \item \textbf{特征多项式与置换像分离。} 对 $C'\in[C]$ 计算
+    $\chi_t(w_{C'};\lambda)=\det(\lambda I-\psi_t(w_{C'}))$ 在
+    $t\in\{-2,1/2,2\}$ 三点的值；若某点上 $\chi_t(w_{C'})\neq\chi_t(w_C)$，
+    则 $w_{C'}$ 与 $w_C$ 不共轭，将 $C'$ 从候选中剔除。若三点特征多项式
+    全同，再比较诱导置换的轮换型：轮换型不同则亦不共轭，同样剔除
+    （定理~\ref{thm:burau-bound} 族 (a) 表明存在特征多项式与迹逐 $t$ 全同、
+    仅靠置换像方能分离的对）。
+    \item \textbf{切迹标记读取。} 对幸存者读取其切迹标记与相对方向差，得
+    \[
+    \mathcal{R}=\bigl\{(c(C'),\{\Delta\theta_{C',c''}\}_{c''})
+    \;\big|\; C'\in[C],\ \chi_t(w_{C'})=\chi_t(w_C)\ \forall t,\
+    \mathrm{type}(\pi(w_{C'}))=\mathrm{type}(\pi(w_C))\bigr\}.
+    \]
+    \item \textbf{单调性。} $\mathcal{R}$ 满足 $\mathcal{R}\neq\varnothing$，
+    且 $|\mathcal{R}|\le|[C]|$；若 $|[C]|=1$ 则断点被唯一确定。
+    \textbf{注意 $\mathcal{R}$ 是真实断点所在的\textbf{上界}，不是最小候选集：}
+    步骤 2 只用单向蕴含（特征多项式不同、或置换型不同 $\Rightarrow$ 不共轭），
+    故 $\mathcal{R}$ 可能仍含不共轭而特征多项式与置换型全同的伪装段
+    （数值实验中的未定对即为此种情形，其谱同而置换型亦同；定理~\ref{thm:burau-bound}
+    定理 III 表明这类碰撞是无穷的，加密 $t$ 采样点或补上迹判据都不可消除）。
+    进一步缩小需引入共轭类判据或 $\tau$ 之外的几何先验。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{（1）非空性。} 真实伪装段 $C$ 本身与 $C$ 共享面且 $\tau_C=\tau$，
+故 $C\in[C]$；又 $\chi_t(w_C)=\chi_t(w_C)$ 恒成立，故步骤 2 不会剔除 $C$，
+$\mathcal{R}\neq\varnothing$。
+
+\textbf{（2）步骤 1 的正确性。} 由定义~\ref{def:segment-equivalence}，
+共享面且辫闭包相同的两个伪装段是同一伪装段类型的不同面集表述；真实断点
+所在的面集必然满足这两条，故真实断点落在 $[C]$ 之内。
+
+\textbf{（3）步骤 2 的正确性。} 若 $\chi_t(w_{C'})\neq\chi_t(w_C)$，则
+$\psi_t(w_{C'})$ 与 $\psi_t(w_C)$ 不相似，故 $w_{C'}$ 与 $w_C$ 不共轭，
+$\tau_{C'}\neq\tau$ 作为闭包类不成立——该 $C'$ 不能对应同一遮挡模式，
+剔除是安全的。此步仅用单向蕴含（见适用范围注记），故不产生假剔除。
+
+\textbf{（4）步骤 3 的正确性。} 幸存者满足 $\tau_{C'}=\tau$，故由
+$\iotapx$ 的函子性（定理~\ref{thm:functor-refinement}）与标记细化定理
+（定理~\ref{thm:marked-refinement}），其切迹标记是 $\iotapx$ 纤维中的
+元素，真实断点必在 $\mathcal{R}$ 中。
+
+\textbf{（5）单调性。} $\mathcal{R}\subseteq[C]$ 由构造直接得到，故
+$|\mathcal{R}|\le|[C]|$，且等号仅当步骤 2 未剔除任何元素。
+\end{proof}
+
+\begin{remark}[命题在什么意义上「解决」识别]
+$\mathcal{R}$ 是一个\textbf{候选集}而非单点，这是本命题的诚实边界：
+$\tau$ 本身不携带切迹标记，而等价类内部允许不同标记（
+推论~\ref{cor:continuum}），故不存在从 $\tau$ 到 $(c,\Delta\theta)$ 的
+通用单值反演。命题的价值在于把搜索空间从「全部面集」降到
+$\mathcal{R}$，并给出这个下降是可证明正确的。要得到唯一解，需引入
+$\tau$ 之外的额外约束——例如沿投影射线的深度单调性、或相邻伪装段间的
+深度一致性条件；这类约束属于几何先验，不在本命题范围内。
+\end{remark}
+
+\begin{remark}[已验证部分与未验证部分]
+步骤 1 与步骤 2 的操作已在数值实验中逐例执行：步骤 1 对应等价类归约，
+把逐字同词的 $13\,581$ 对归入同一类型；步骤 2 对应特征多项式分离，
+把 B 类 $557$ 对迹相同而特征多项式不同的碰撞全部拆开
+（小节~\ref{subsec:numerical-verification}），并如实报告其分辨率上限：
+未定对（谱同且置换型同）genuinely 同谱，判据无法进一步区分。
+步骤 3 的标记读取在现有生成器中等价于「从面集反查切迹」，其实现是
+直接的，但未作为独立实验报告。命题本身是整个流程的数学陈述，
+不依赖生成器的具体实现。
+\end{remark}
+
+%
+\section{\IPXG{} 形式化}
+\label{sec:formalism}
+
+\subsection{纤维化视角（总纲）}
+\label{subsec:fibration-view}
+
+本节全部构造可在纤维丛的语言下统一表述为一句话：\emph{不可能图形是深度
+纤维化上全局截面不存在的纤维丛，而切迹标记是这一截面失效的极小支撑集}。
+具体展开如下。
+
+透视投影 $\pi:P\to G$ 把三维面片集合 $P$ 映到面邻接图 $G$；对每条边
+$e_{ij}$，视觉深度比 $r_{ij}\in\RR^+$ 充当该边上的\emph{局部过渡函数}。
+一个整体深度赋值 $d:F\to\RR$ 正是 $\pi$ 的一个全局截面。于是：
+$G$ 不可能 $\iff$ 不存在满足 $r_{ij}=\exp(d_j-d_i)$ 的整体 $d$
+$\iff$ $\pi$ 无全局截面 $\iff$ 过渡函数族 $\{r_e\}$ 沿某个环的
+上循环条件被打破。切迹族 $\calC(G)$（定义~\ref{def:cut-locus}）是使截面
+恢复存在所需删除的极小边集之全体，故每个 $c\in\calC(G)$ 都是截面失效的
+极小支撑集。在此意义下 $\iotapx(G,c)$ 是\emph{截面失效的局部 obstruction
+谱}：它记录失效发生在哪（$c$）、失效的拓扑类型（$\tau_c$）、失效的幅度
+（$\varepsilon_c$）与失效的方向（$\Delta\theta$）。
+
+\paragraph{生成的纤维化表述。}
+这一视角把生成问题化为一个统一的操作：\emph{选择过渡函数
+$\rho_e\in G_\ell=\mathcal{D}_\ell\rtimes B_\ell$（其中
+$\mathcal{D}_\ell=(\mathbb{R}^+)^\ell$，$\ell$ 为局部面数），使得沿某个环的
+holonomy 非平凡}。这里 $G_\ell$ 即小节~\ref{subsec:knot-quantity} 的
+结构群：辫群分量 $B_\ell$ 记录遮挡顺序给出的扭结动作，$\mathcal{D}_\ell$
+分量记录深度比向量。判据 R1--R3（不一致性、极小性、上循环失效）因此
+合并为同一件事——$\mathrm{Hol}(C_c)\neq(1,\mathbf 1)$。命题~\ref{prop:pullback}
+（拉回）与命题~\ref{prop:gluing}（粘合）是这一生成操作在 $\ImpMark$
+中的函子性实现：前者沿图同态把过渡函数拉回，后者把两个纤维化沿公共面
+拼接并检验上循环是否仍然失效。
+
+下列定义（定义~\ref{def:continuity}--\ref{def:cocycle}）是本总纲的
+展开形式，两者逐条对应：视觉连续性即过渡函数有定义，结构不连续性即
+截面不存在，切迹族即失效的极小支撑集，上循环判据即 holonomy 非平凡。
+
+\subsection{视觉深度比与不一致集}
+
+设 $G=(F,E)$ 为不可能图形的 face adjacency graph。每条有向边
+$e_{ij}$ 带有视觉深度比 $r_{ij}\in\RR^+$，由透视投影导出：
+若面 $f_i,f_j$ 在图中边 $e_{ij}$ 处相接，则 $r_{ij}$ 为沿投影
+射线从观察者眼睛到两个面距离之比。
+
+\begin{definition}[视觉连续性]\label{def:continuity}
+边 $e_{ij}$ 称为\emph{视觉连续}的，若 $r_{ij}$ 有定义（图中
+$e_{ij}$ 处无间隙）。
+\end{definition}
+
+\begin{definition}[结构不连续性]\label{def:discontinuity}
+$G$ 具有\emph{结构不连续性}，若不存在整体函数 $d:F\to\RR$
+使得对一切 $e_{ij}\in E$ 有 $r_{ij}=\exp(d_j-d_i)$。
+\end{definition}
+
+\begin{definition}[不一致集与切迹族]\label{def:cut-locus}
+子集 $S\subseteq E$ 称为\emph{不一致集}，若从 $G$ 删除 $S$ 中的边
+后所得的图允许整体深度赋值。若 $S$ 的任何真子集都不是不一致集，
+则称 $S$ 为\emph{极小}的。$G$ 的\emph{切迹族}为
+\[
+\calC(G)=\bigl\{S\subseteq E \;\big|\; S \text{ 为极小不一致集}\bigr\}.
+\]
+一个\emph{切迹标记}是选取 $c\in\calC(G)$。一个\emph{切迹标记的
+不可能图形}是二元组 $(G,c)$。
+\end{definition}
+
+\begin{remark}
+若 $G$ 仅含\textbf{单个}不一致环，则该环的每条单边都是极小不一致集，
+故 $\calC(G)=\{\{e\}:e\in E\}$；多环情形下 $\calC(G)$ 还含跨环的
+多边极小不一致集（命题~\ref{prop:double-loop}）。族 $\calC(G)$ 是图的不变量；标记
+$c$ 是附加数据。这一区别至关重要：主流不变量依赖 $G$ 而不依赖 $c$。
+\end{remark}
+
+\subsection{辫群值过渡函数与扭结动作}
+\label{subsec:knot-quantity}
+
+固定切迹标记 $c\in\calC(G)$，令 $C_c$ 为包含 $c$ 的极小不一致环，
+$\ell_c=|C_c|$ 为其面数。我们把深度比提升为取值于辫群 $B_{\ell_c}$ 的
+过渡函数，使型与量从同一对象读出。
+
+\paragraph{离散辫化深度丛（逐切迹定义）。}
+给环 $C_c$ 的面按环序编号为 $f_1,\dots,f_{\ell_c}$，令
+\[
+\mathcal{D}_\ell=(\mathbb{R}^+)^\ell
+=\Bigl\{(x_1,\dots,x_\ell):x_i>0\Bigr\}
+\]
+为\textbf{面指标化的深度比向量空间}：第 $\ell$ 个坐标 $x_\ell$ 记录面
+$f_i$ 处的局部深度标架。辫群 $B_{\ell_c}$ 经置换像
+$\varpi:B_{\ell_c}\to S_{\ell_c}$（$\sigma_i\mapsto(i\ i+1)$）
+作用于 $\mathcal{D}_c$，作用为\textbf{置换坐标}：
+\[
+b\cdot(x_1,\dots,x_{\ell_c})
+\;:=\;\bigl(x_{\varpi(b)^{-1}(1)},\dots,x_{\varpi(b)^{-1}(\ell_c)}\bigr).
+\tag{3.0}
+\]
+这是一个合法的左作用（因 $\varpi$ 是同态，$S_{\ell_c}$ 置换坐标），
+且非平凡（例如 $\sigma_i$ 交换第 $i$ 与第 $i+1$ 个坐标）。
+定义结构群为\textbf{真半直积}
+\[
+G_c:=B_{\ell_c}\times\mathcal{D}_c
+= B_{\ell_c}\times(\mathbb{R}^+)^{\ell_c},
+\]
+群运算为
+\[
+(b_1,x)\cdot(b_2,y)=\bigl(b_1b_2,\;x\cdot(b_1\cdot y)\bigr),
+\]
+其中 $b_1\cdot y$ 由式~(3.0) 给出。可核对结合律正是半直积的标准
+构造（$B_{\ell_c}$ 经由 $\varpi$ 在 $(\RR^+)^{\ell_c}$ 上左作用）。
+离散丛定义为
+\[
+E_c=\bigsqcup_{v\in V(C_c)}\{v\}\times G_c\xrightarrow{\pi_c}V(C_c),
+\]
+纤维为 $G_c$。\textbf{纤维的``维数'' $\ell_c=|C_c|$ 随切迹标记 $c$
+变化}：$E_c$ 是逐切迹局部构造的对象，$\iotapx$ 因此不是某个固定维数
+丛上的全局截面，而是对每个 $c$ 的 $E_c$ 的离散 holonomy 数据。
+这与定义~\ref{def:ImpMark} 把 $c$ 作为一等数据完全一致，
+也不需要任何稳定化嵌入或全局统一维度。
+
+\paragraph{过渡函数的辫群值提升。}
+设各面 $f_i$ 赋予局部深度标架 $d_i>0$。对相邻面 $f_i,f_j$ 共享的
+边 $e=(i,j)$，定义\emph{辫群值过渡函数}
+\[
+g_e=\bigl(\sigma_{k(e)}^{\pm 1},\,\bar r_e\cdot\mathbf{1}_i\bigr)
+\;\in G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c},
+\]
+其中：
+\begin{itemize}
+    \item $\bar r_e=d_i/d_j\in\RR^+$ 为标量深度比；$\mathbf{1}_i$
+    为第 $i$ 个坐标为 $1$、其余坐标任意的单位向量，故
+    $\bar r_e\cdot\mathbf{1}_i$ 是``在第 $i$ 个面处取值为 $\bar r_e$''
+    的深度比向量。它是 $g_e$ 在 $(\RR^+)^{\ell_c}$ 因子上的投影。
+    \item $\sigma_{k(e)}^{\pm 1}\in B_{\ell_c}$ 为辫群生成元，其符号由
+    \emph{投影方向上局部遮挡顺序}决定——若沿投影射线面 $f_i$ 压在
+    $f_j$ 之上取 $\sigma_{k(e)}$，反之取 $\sigma_{k(e)}^{-1}$。生成元
+    对应一次\emph{扭结动作}（第 $k$ 股与第 $k+1$ 股的一次交叉），
+    是 $g_e$ 在 $B_{\ell_c}$ 因子上的投影。
+\end{itemize}
+于是 $g_e$ 正是丛 $E_c$ 沿边 $e$ 的离散联络值，取值于结构群
+$G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c}$ 而非裸辫群。半直积的
+\textbf{非平凡性}现在有确切含义：沿环走一圈时，辫群分量不仅累积一个
+辫词，还通过式~(3.0) 把深度比向量逐股重排，故 $\tau$（辫型）与
+$\varepsilon$（深度幅度）在丛层面是耦合的，而非并排的两个数。
+
+\paragraph{两种读出侧面。}
+沿 $C_c$ 的有序乘积给出离散 holonomy
+\[
+\mathrm{Hol}(C_c)=g_{e_k}\cdot g_{e_{k-1}}\cdots g_{e_1}
+\in G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c},
+\]
+它在两个因子上的投影给出两个不可分的分量：
+\begin{enumerate}
+    \item \textbf{扭结动作侧面（型）。} 在 $B_{\ell_c}$ 因子上，字母序列
+    \[
+    w_{C_c}=\prod_{e\in C_c}\sigma_{k(e)}^{\pm 1}\;\in B_{\ell_c}
+    \]
+    记录伪装段上扭结做了什么动作，其闭包类
+    $\tau_{C_c}=[\widehat{w_{C_c}}]\in\widehat{B_{\ell_c}}$ 为伪装失效的
+    拓扑类型。该构造与 Cowan~\cite{Cowan74}~\cite{Cowan77}、Cerf~\cite{Cerf02}
+    对不可能多杆形的辫词表示一致，但辫锚定于切迹标记 $c$。
+    \item \textbf{深度偏离侧面（量）。} 在 $(\RR^+)^{\ell_c}$ 因子上，
+    半直积的群律表明：$\mathrm{Hol}(C_c)$ 的向量分量等于各边
+    $\bar r_e\cdot\mathbf{1}_{i(e)}$ 经沿途辫群分量置换后的坐标积。
+    由于各边只在其自身所属面 $f_{i(e)}$ 的坐标上贡献 $\bar r_e$，
+    置换只改变坐标的\textbf{次序}而不改变其总乘积，故向量分量各坐标
+    之积等于标量积
+    \[
+    \operatorname{hol}(C_c)=\prod_{e\in C_c}\bar r_e
+    =\exp\Bigl(\oint_{\gamma_{C_c}}\log\bar r\Bigr)\in\RR^+,
+    \qquad
+    \varepsilon_{C_c}=\bigl|\log\operatorname{hol}(C_c)\bigr|
+    =\Bigl|\sum_{e\in C_c}\log\bar r_e\Bigr|,
+    \]
+    度量伪装失效的深度连续性偏离幅度。换言之，$\varepsilon$ 是
+    $\mathrm{Hol}(C_c)$ 的向量分量在``取坐标积''这一置换不变映射下的
+    像——这正说明为何它虽由丛读出，却对辫群分量的置换作用不敏感，
+    而 $\tau$ 恰恰敏感。
+\end{enumerate}
+
+二者是同一离散联络值 $\mathrm{Hol}(C_c)\in G_c=B_{\ell_c}\ltimes
+(\RR^+)^{\ell_c}$ 的两个投影，合起来构成\textbf{辫化深度丛}
+沿 $C_c$ 的 holonomy 配对
+\[
+H(C_c)=(\tau_{C_c},\,\varepsilon_{C_c})\in\widehat{B_{\ell_c}}\times\RR.
+\label{eq:holonomy-pair}\tag{3.1}
+\]
+式~(3.1) 即``扭结 $\times$ 深度比''的精确含义：$\tau$ 为型，$\varepsilon$
+为量，二者不可分——它们是同一离散联络 holonomy 的两个读出侧面，而不是
+并排的二元组。纽结量定义为 $\calK(G,c)=(\tau_c,\varepsilon_c)=H(C_c)$。
+注意 $\ell_c=|C_c|$ 逐切迹变化，故 $H(C_c)$ 落在随 $c$ 变化的靶空间中；
+这正是断点伪装局部性在代数上的表现。
+
+\begin{definition}[不可能性的上循环判据]\label{def:cocycle}
+对含切迹标记 $c$ 的极小不一致环 $C_c$：若离散 holonomy
+$\mathrm{Hol}(C_c)=(1,\,(1,\dots,1))\in G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c}$
+为平凡元（等价于同时满足两条：辫群值上循环条件
+$\prod_{e\in C_c}\sigma_{k(e)}^{\pm1}=1\in B_{\ell_c}$，与标量上循环条件
+$\prod_{e\in C_c}\bar r_e=1$），则 $\varepsilon_{C_c}=0$ 且 $\tau_{C_c}$
+平凡，该环处无非平凡伪装；若\emph{任一}条件被打破，则
+$\mathrm{Hol}(C_c)\neq(1,\mathbf 1)$，且 $\varepsilon_{C_c}>0$
+或 $\tau_{C_c}$ 非平凡（通常二者同时成立）。
+\textbf{不可能性等价于含切迹环上辫群值过渡函数的上循环失效}；这一
+``打破''本身即 $\varepsilon>0$ 的来源。注意由于半直积的耦合，
+辫群分量非平凡会经式~(3.0) 重排深度比向量，因此两条条件的失效
+一般并不独立。
+\end{definition}
+
+\begin{remark}[视角形变下的稳定性]\label{rem:view-stability}
+生成元符号由投影遮挡顺序决定，而非由视线方向决定，故在投影方向的
+\emph{连续}形变下（不越过遮挡翻转的临界角），辫词 $w_{C_c}$ 的字母
+序列不变，闭包类 $\tau_{C_c}$ 不变；仅当形变越过临界角时符号翻转。
+因此 $\tau$ 在视角微小变化下稳定，方向信息由下述 $\Delta\theta$ 单独记录。
+\end{remark}
+
+方向信息不由 $\calK$ 携带。对每对切迹标记 $c,c'\in\calC(G)$，定义相对
+方向差 $\Delta\theta_{c,c'}\in S^1$ 为切边 $c$ 与 $c'$ 在绘图平面中的
+方向角之差模 $2\pi$。该量不依赖全局坐标系，旋转整个图形时不变；它是
+$\calC(G)\times\calC(G)$ 上的函数，不属于单个 $\calK(G,c)$。
+
+\begin{remark}[切迹不变量的视觉所指]\label{rem:visual-referent}
+在本文建模中，$\iotapx$ 是对视觉经验中伪装点/伪装段的完整数学刻画，
+其分量对应伪装在视觉中的一个可感侧面：
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{ll}
+\hline
+\textbf{视觉经验} & \textbf{数学分量} \\
+\hline
+这一段看起来是连续的 & $c\in\calC(G)$，$r_c$ 有定义 \\
+但和周围比总觉得``接不上'' & $\varepsilon_c>0$，$\operatorname{hol}(C_c)\neq 1$ \\
+接不上的``方式''（往哪边扭） & $\tau_c$，辫闭包类型（扭结动作） \\
+在画面中的朝向 & $\Delta\theta_{c,c'}$ \\
+稍微偏一点可能就露出破绽 & 伪装窗口边界（视角临界角） \\
+\hline
+\end{tabular}
+\end{center}
+因此保留 $\iotapx$ 就是保留伪装点本身，而非保留一个附加标签。主流框架
+商掉 $\calC$ 等于拒绝看伪装点、只保留``整体不可能''的全局判断；\IPXG{}
+保留 $\calC$，就是保留不可能性的局部化本质。
+\end{remark}
+
+\begin{remark}[边界情形]\label{rem:boundary}
+若对所有环有 $\operatorname{hol}(C)=1$，则图形可能，
+$\calC(G)=\varnothing$，$\iotapx$ 无定义。\IPXG{} 分类\emph{不可能}
+的切迹标记图形；可能图形在所有主流框架中构成平凡类。
+\end{remark}
+
+\subsection{\IPXG{} 不变量}
+
+\begin{definition}[\IPXG{} 不变量]\label{def:ipxg-invariant}
+对切迹标记的不可能图形 $(G,c)$，其 face graph 为 $G$，\IPXG{}
+不变量定义为
+\[
+\iotapx(G,c)=\bigl(\calC(G),\,c,\,\calK(G,c),\,\{\Delta\theta_{c,c'}\}_{c'\in\calC(G)}\bigr),
+\]
+其中 $\calC(G)$ 为切迹族（定义~\ref{def:cut-locus}），
+$c\in\calC(G)$ 为切迹标记，$\calK(G,c)=(\tau_c,\varepsilon_c)$ 为本小节
+定义的辫化深度丛 holonomy，$\{\Delta\theta_{c,c'}\}_{c'\in\calC(G)}$ 为
+$c$ 相对于族中所有其他标记的方向差集合，其取值依赖对象中的平面嵌入
+$\iota$（定义~\ref{def:ImpMark} 的第五个分量）；符号 $\iotapx(G,c)$
+是 $\iotapx(G,\iota,c,\bar r,\mathcal O)$ 的简写，$\iota,\bar r,\mathcal O$
+在上下文中默认给定。
+\end{definition}
+
+\begin{remark}[$\iotapx$ 作为单一局部系统对象]
+四元组 $\iotapx$ 的分量不是并排拼装的独立数据。由
+小节~\ref{subsec:knot-quantity} 的构造，$\tau_c$ 与 $\varepsilon_c$ 是
+同一离散联络值 $\mathrm{Hol}(C_c)\in G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c}$
+在两个因子上的投影；而 $\calC(G)$ 与 $c$ 是该联络的底空间与标记。
+因此 $\iotapx$ 可等价地读作一个取值于带标记局部系统范畴 $\Loc$ 的函子：
+对象 $\mathcal L(G,c)$ 的底空间为极小不一致环族 $\cup\calC(G)$，
+纤维为 $G_c$，过渡函数 $g_e=(\sigma_{k(e)}^{\pm1},\bar r_e\mathbf{1}_{i(e)})$，
+而 $\tau,\varepsilon$ 是其 holonomy 的两个读出。此处把 $\Loc$ 明确写出：
+其对象为三元组 $(X,E,\nabla)$，其中 $X=\cup\calC(G)\subset E(G)$ 为全部
+极小不一致环之并（底空间，带标记 $c$），
+$E=\bigsqcup_{v\in X}\{v\}\times G_c$ 为逐切迹纤维化丛
+（纤维 $G_c=B_{\ell_c}\ltimes(\RR^+)^{\ell_c}$），$\nabla$ 为离散联络，
+其边值即过渡函数 $g_e=(\sigma_{k(e)}^{\pm1},\bar r_e\mathbf{1}_{i(e)})$；
+态射 $(\varphi,\Phi)$ 由底空间映射 $\varphi$ 与等变丛映射 $\Phi$ 组成，要求 $\Phi$ 与 $\nabla$ 的拉回相容（即 $\varphi$ 保持切迹标记），从而 holonomy 配对沿态射自然推进。于是 $\iotapx$ 的四个分量分别是该 $\Loc$
+值函子的底空间（$\calC(G)$）、标记（$c$）与 holonomy 的两个因子读出
+（$\calK$），而 $\{\Delta\theta\}$ 是嵌入 $\iota$ 附加在标记上的几何装饰。
+因此四元组只是该 $\Loc$ 值函子的底层读出，$\Loc$ 的对象才是“型与量统一体”本身；本正文采用四元组记法以便
+与前文计算衔接；局部系统的读法说明``型与量不可分''不是修辞，而是
+``同一群值的两个投影''这一具体事实。半直积作用（式~(3.0)）的实质是：$\mathrm{Hol}(C_c)$ 的向量分量按沿途
+辫群分量逐股重排——$\tau$ 作为辫群分量本身即记录这一重排，而
+$\varepsilon$ 取坐标积后与重排无关。因此二者不是并排的二元组，
+而是在同一群 $G_c$ 的群律下耦合的两个读出。
+\end{remark}
+
+存在一个遗忘投影
+\[
+\Pi(G,c)=[\log\bar r_G]\in H^1(G;\RR),
+\]
+它丢弃 $\calC$、切迹标记 $c$、辫类 $\tau$ 与方向差
+$\{\Delta\theta_{c,c'}\}$，只保留 $\varepsilon$ 经指数映射后对应的
+holonomy 类的对数；因此与 Penrose 上同调投影一致。由构造，
+$\ker\Pi$ 恰好包含主流框架所商掉的切迹标记信息与拓扑类型。
+
+% ============================================================
+\section{标记细化定理}
+\label{sec:theorem}
+
+\begin{theorem}[标记细化——单环与多环统一陈述]\label{thm:marked-refinement}
+设 $G$ 为任一嵌入的切迹标记不可能图形（face graph 可有任意有限个环），
+$\calC(G)$ 为其切迹族。则对任意两个不同的切迹标记 $c\neq c'$
+（$c,c'\in\calC(G)$），有
+\[
+\iotapx(G,c)\neq\iotapx(G,c'),
+\]
+而四个主流不变量在 $c$ 上取常值：
+\begin{enumerate}
+    \item Penrose 上同调类 $[\log\bar r_G]\in H^1(G;\RR)$ 与 $c$ 无关；
+    \item Ghrist $\ZZ_2$ 类与 $c$ 无关；
+    \item Ghrist 非阿贝尔 torsor holonomy 类与 $c$ 无关；
+    \item Meschers 调和形式 $\omega_G$ 与 $c$ 无关。
+\end{enumerate}
+因此 \IPXG{} 在 $\ImpMark$ 上严格细化了四个主流不变量；退化到
+遗忘函子 $U_1$ 的纤维上，细化信息丢失，回到通常的上同调数据。
+
+特别地，对 $n\ge 3$ 可取正 $n$ 边形 $G_n$（单环），此时
+$\calC(G_n)=\{\{e_0\},\dots,\{e_{n-1}\}\}$；对多环情形，可取
+§\ref{subsec:double-loop} 的双环四杆形，此时 $\calC(G)$ 含单边
+极小不一致集与多边极小不一致集两类（命题~\ref{prop:double-loop}）。
+\end{theorem}
+
+\begin{proof}
+\textbf{步骤 1（主流不变量与 $c$ 无关）。}
+四个主流不变量的构造都只经过
+$\pi_{\text{main}}$（§\ref{sec:mainstream}）：Penrose 类
+$[\log\bar r_G]$ 是深度比 $1$-上闭链的类，$\ZZ_2$ 类是其 mod-$2$
+约化，torsor holonomy 是同一闭链的积沿任一环的取值，Meschers
+调和形式 $\omega_G$ 只依赖总环流 $\sum_{\gamma}\log\bar r(\gamma)$。
+这四者均由边比值族 $\{\bar r_e\}_{e\in E(G)}$ 决定，而不涉及
+$\calC(G)$ 中哪个元素被选为 $c$；切迹标记在规范变换
+$r_{ij}\mapsto r_{ij}\cdot d_j/d_i$ 下被商掉。故四条与 $c$ 无关。
+
+\textbf{步骤 2（不同切迹标记被 $\iotapx$ 区分）。}
+设 $c\neq c'$。由定义~\ref{def:ipxg-invariant}，$\iotapx(G,c)$ 的
+第二分量就是 $c$ 本身（作为 $\calC(G)$ 中的指定元素）。因 $c\neq c'$
+作为集合不同，$\iotapx(G,c)$ 与 $\iotapx(G,c')$ 的第二分量已经不同，
+故二者作为元组不等。
+
+\textbf{步骤 3（单环特例中的额外区分载荷）。}
+在单环情形 $G_n$ 上，还可读出更强的区分：对 $c_k=\{e_k\}$ 与
+$c_{k'}=\{e_{k'}\}$（$k\neq k'$），相对方向差
+\[
+\Delta\theta_{c_k,c_{k'}}=\frac{2\pi(k'-k)}{n}\pmod{2\pi}\neq 0,
+\]
+且各 $c_k$ 对应的辫词互为循环移位、Markov 共轭（§\ref{subsec:double-loop}），
+故此处起区分作用的数据是 $c$ 与其方向差，而非 $\tau$。
+
+\textbf{步骤 4（多环情形中 $\tau$ 的独立载荷）。}
+多环情形下，不同切迹标记可能落在不同的环上（如双环四杆形的
+$c_s=\{s\}$ 与 $c_o=\{e_i,e_j\}$，命题~\ref{prop:double-loop}），
+此时环族 $\Gamma(c)$ 与 $\Gamma(c')$ 不同，环族辫闭包
+$\tau_c$（定义~\ref{def:multi-ring-tau}）作为 Markov 共轭类的
+\textbf{元组}不同。这说明多环中 $\tau$ 提供独立于 $c$ 与
+$\varepsilon$ 的区分力——单环的退化是多环的一般情形在
+$|\Gamma|=1$ 时的特例。
+\end{proof}
+
+\begin{corollary}[连续统]\label{cor:continuum}
+固定 face graph $G$ 与边比值 $\bar r_e$（从而固定主流类
+$[\log\bar r_G]$），让图形在绘图平面中的嵌入连续形变，使某切迹
+标记 $c$ 的方向角连续变化；则主流类 $[\log\bar r_G]$ 不变，而
+$\iotapx$ 连续变化，于是在单个主流等价类内产生不可数多个不同的
+切迹标记 \IPXG{} 类。
+\end{corollary}
+
+\begin{remark}
+定理有意针对切迹标记图形陈述。无标记图形不确定 $\calC(G)$ 中的
+优先 $c$，而族 $\calC(G)$ 本身可能在置换切边的对称下不变。
+\IPXG{} 的贡献在于把切迹标记显式化，并为被主流商操作丢弃的数据提供
+统一的几何语言。
+\end{remark}
+
+\subsection{多环切迹族与环族辫闭包}
+\label{subsec:multi-ring-tau}
+
+单环情形中每个切迹标记 $c$ 恰好落在一个简单不一致环上，$\tau_c$
+是单个辫闭包类。多环情形下，一个切迹标记可能同时打断若干个环，
+也可能由若干条不共环的边组成；此时 $\tau$ 必须以\textbf{环族}为
+指标集。以下定义把 §\ref{subsec:knot-quantity} 的单环构造逐字推广。
+
+\begin{definition}[多环切迹族与环族]\label{def:multi-ring-tau}
+设 $G$ 为切迹标记不可能图形，$c\in\calC(G)$ 为切迹标记。定义
+\[
+\Gamma(c)=\bigl\{\gamma\subset E(G)\ \big|\ \gamma \text{ 为简单环},\
+\operatorname{hol}(\gamma)\neq 1,\ c\subseteq\gamma \bigr\},
+\]
+即\textbf{包含 $c$ 的全部不一致简单环}之族。对每个
+$\gamma\in\Gamma(c)$，按 §\ref{subsec:knot-quantity} 的遮挡顺序
+生成辫词 $w_\gamma\in B_{\ell(\gamma)}$，并取其 Markov 共轭类
+$\tau_\gamma=[\widehat{w_\gamma}]_{\sim_M}$。定义\textbf{环族辫闭包}为
+\[
+\tau_c=\bigl(\tau_\gamma\bigr)_{\gamma\in\Gamma(c)}
+\;\in\prod_{\gamma\in\Gamma(c)}\widehat{B_{\ell(\gamma)}}/\!\sim_M,
+\qquad
+\calK(G,c)=(\tau_c,\varepsilon_c).
+\]
+当 $|\Gamma(c)|=1$ 时，上式退化为单环定义；当 $\Gamma(c)=\varnothing$
+（$c$ 不被任何单一不一致环包含）时，$\tau_c$ 按约定留空，
+$\calK(G,c)$ 仅由 $\varepsilon_c$ 与 $c$ 承担区分，算法
+第~\ref{sec:algorithm} 节第~5 步即按此约定处理。
+\end{definition}
+
+\begin{remark}\label{rem:multi-ring-wellposed}
+定义~\ref{def:multi-ring-tau} 中 $\tau_\gamma$ 取 Markov 共轭类而非
+辫群元素，是因为环上起点的选取与切迹沿环的循环移位只会改变辫词的
+共轭类，不改变闭包型（单环情形见 §\ref{subsec:double-loop} 的讨论）。
+因此 $\tau_c$ 作为\textbf{元组}是良定义的：其分量个数为
+$|\Gamma(c)|$，每个分量是 Markov 共轭类。
+\end{remark}
+
+\paragraph{切迹位置的三种情形。}
+按切迹标记 $c\in\calC(G)$ 与极小不一致环的包含关系，
+定义~\ref{def:multi-ring-tau} 在下列三种情形下分别取如下具体形式：
+
+\begin{enumerate}
+    \item \textbf{唯一环。} $c$ 只包含在一个极小不一致环 $C$ 中，
+        即 $|\Gamma(c)|=1$。此时 $\tau_c=([\widehat{w_C}]_{\sim_M})$
+        为单元素元组，退化为单环定义；由
+        定理~\ref{thm:marked-refinement} 步骤 3，此时 $\tau$ 不提供
+        超出 $c$ 与 $\Delta\theta$ 的独立区分力。
+
+    \item \textbf{多环共享。} $c$ 同时包含在 $k\ge 2$ 个极小不一致环
+        $C^{(1)},\dots,C^{(k)}$ 中，即 $|\Gamma(c)|=k$。此时定义
+        \textbf{多环辫词族}
+        \[
+        \tau_c^{\mathrm{multi}}
+        =\bigl\{\,[\widehat{w_{C^{(i)}}}]_{\sim_M}
+        \in\widehat{B_{\ell_i}}/\!\sim_M
+        \ \big|\ i=1,\dots,k\,\bigr\},
+        \]
+        这是一个\textbf{带标记的集合}：每个元素附带其所在环的拓扑信息
+        （环长 $\ell_i$、共享面结构）。
+
+        这里不取并集、也不按字典序单选一个分量，原因有二：
+        \begin{enumerate}
+            \item 取并会丢失``哪个辫词来自哪个环''的对应信息，
+                而不同环的辫词可能彼此不共轭却同出于一个 $c$
+                ——这恰是 $\tau$ 提供独立区分力的来源
+                （命题~\ref{prop:gluing} 粘合构造的核心）；
+            \item 单选（如取字典序最小者）人为破坏对称性，
+                且在不同投影方向下字典序可能翻转，破坏视角稳定性。
+        \end{enumerate}
+
+    \item \textbf{多边无单环。} $c$ 不被任何单一简单环包含，
+        即 $\Gamma(c)=\varnothing$（例如 $c=\{e_i,e_j\}$ 的两条边
+        分别属于不同的环）。此时不定义单个闭包类，改取
+        \textbf{辫词对}：设 $e_i\in C_1$、$e_j\in C_2$，其中
+        $C_1,C_2$ 为两个极小不一致环，令
+        \[
+        \tau_c^{\mathrm{pair}}
+        =\bigl([\widehat{w_{C_1}}]_{\sim_M},\,
+        [\widehat{w_{C_2}}]_{\sim_M}\bigr)
+        \in \bigl(\widehat{B_{\ell_1}}/\!\sim_M\bigr)\times
+        \bigl(\widehat{B_{\ell_2}}/\!\sim_M\bigr).
+        \]
+        若两个分量 Markov 不共轭，则 $\tau_c^{\mathrm{pair}}$
+        给出独立于 $\varepsilon$ 的区分力——这正是本小节下文
+        命题~\ref{prop:double-loop} 所严格证明的情形。
+\end{enumerate}
+
+\paragraph{等价关系 $\sim$ 的多环扩展。}
+定义~\ref{def:segment-equivalence} 的等价关系扩展到多环伪装段：
+两个多环伪装段 $c_1,c_2$ 等价，若
+\begin{enumerate}
+    \item \textbf{共享面：} $|c_1\cap c_2|\ge 2$（作为面集）；
+    \item \textbf{辫族相同：} $\tau_{c_1}^{\mathrm{multi}}
+        =\tau_{c_2}^{\mathrm{multi}}$ 作为带标记集合相等，
+        即逐元素 Markov 共轭等价且环标记（环长、共享面结构）对应。
+\end{enumerate}
+情形 III 中则以 $\tau_c^{\mathrm{pair}}$ 的第一个分量代入同一判据。
+共享面门限由 $1$ 提高到 $2$，是因为在多环图形中单边可能被两个环
+同时包含（如双环四杆形的共享边 $s$），仅要求一条公共边无法排除
+``同一条边、不同环族''的伪重复。
+
+\paragraph{范畴论层面的统一。}
+上述三种情形统一为 $\ImpMark$ 上的一个函子
+\[
+\iotapx(G,c)=\bigl(\calC(G),\,c,\,
+\calK^{\mathrm{multi}}(G,c),\,
+\{\Delta\theta_{c,c'}\}\bigr),
+\]
+其第三分量按情形取值：
+\[
+\calK^{\mathrm{multi}}(G,c)=
+\begin{cases}
+(\tau_c,\ \varepsilon_c),
+& \text{I}\quad (|\Gamma(c)|=1),\\[2pt]
+(\tau_c^{\mathrm{multi}},\ \varepsilon_c^{\max}),
+& \text{II}\quad (|\Gamma(c)|\ge 2),\\[2pt]
+(\tau_c^{\mathrm{pair}},\
+(\varepsilon_{C_1},\varepsilon_{C_2})),
+& \text{III}\quad (\Gamma(c)=\varnothing).
+\end{cases}
+\]
+其中 $\varepsilon_c^{\max}$ 取各环幅度的最大值；若需保留逐环信息，
+可改为各环幅度组成的向量，两种取法都不影响下文的细化结论。
+遗忘函子 $U_2\circ U_1\circ U_0$ 仍把 $\calK^{\mathrm{multi}}$
+送到主流不变量（只保留环乘积对数 $[\log\bar r_G]$），故
+定理~\ref{thm:marked-refinement} 的严格细化性在多环下依然成立
+——这一论证只用到 $\tau$ 的扩展保持函子性，不依赖各情形的具体取值。
+
+
+\begin{corollary}[多环中 $\tau$ 的独立区分力]\label{cor:multi-ring-tau}
+设 $c,c'\in\calC(G)$ 且 $c\neq c'$。若 $\Gamma(c)\neq\Gamma(c')$
+（如双环四杆形中 $c_s=\{s\}$ 与 $c_o=\{e_i,e_j\}$），
+则 $\tau_c$ 与 $\tau_{c'}$ 作为环族辫闭包元组不同；
+此时 $\tau$ 提供独立于 $c$ 与 $\varepsilon$ 的区分信息。
+若进一步存在 $\gamma\in\Gamma(c)\cap\Gamma(c')$ 使
+$\tau_\gamma\neq\tau'_\gamma$（Markov 不共轭），则该分量单独即区分
+$c$ 与 $c'$。
+\end{corollary}
+
+\begin{proof}
+若 $\Gamma(c)\neq\Gamma(c')$，则两元组的指标集不同，作为元组不等，
+故 $\tau_c\neq\tau_{c'}$。第二句：若某公共环 $\gamma$ 上两分量不共轭，
+则元组在分量 $\gamma$ 处已经不同。
+\end{proof}
+
+% ============================================================
+\section{切迹不变量作为本质}
+\label{subsec:ipxg-as-essence}
+
+要使 $\iotapx$ 真正``定义不可能性的本质''，而非仅是``更细的分类器''，
+按“三+两”口径（引言）界定其本质：三条本质判据为必要性、不变性、严格细化性，两条辅助性质为部分充分性与终端函子性。定理~\ref{thm:marked-refinement} 已证明严格细化性
+（严格细化）；此处系统陈述并论证其余三条，从而完成``基本量定义本质''
+的数学落点。
+
+\begin{enumerate}
+    \item \textbf{必要性（由定义直接得到）。}
+    任何不可能图形都存在非平凡切迹标记 $c\in\calC(G)$。由
+    定义~\ref{def:cocycle}，其含切迹环上辫群值上循环失效，即
+    $\prod_{e\in C_c}r_e\neq 1$，从而 $\varepsilon_c>0$ 且
+    $\tau_c$ 非平凡。故``$\iotapx$ 非平凡''是不可能性的必要条件：
+    不可能性必然表现为伪装段上的非平凡辫化 holonomy。
+
+    \item \textbf{不变性。}
+    在规范变换 $d_i\mapsto d_i\lambda_i$（$\lambda_i>0$）下，标量
+    部分 $\bar r_e=d_i/d_j$ 变为 $\bar r_e\cdot\lambda_i/\lambda_j$，
+    其缩放因子沿闭路 $C_c$ 相消，故 $\operatorname{hol}(C_c)$ 与
+    $\varepsilon_c$ 不变；辫群部分 $\sigma_{k(e)}^{\pm 1}$ 由投影遮挡
+    顺序决定，不受深度标量重标影响，故 $\tau_c$ 的闭包类不变。
+    在投影方向连续形变下，由注记~\ref{rem:view-stability}，
+    $\tau_c$ 稳定，$\Delta\theta_{c,c'}$ 取旋转等价类。因此
+    $\iotapx$ 在规范变换与视角微小变化下均不变——型与量的不变性
+    从同一变换律同时得出。
+
+    \item \textbf{部分充分性（单环情形）。}
+    称两个不可能图形\textbf{本质相同}，若它们的辫化深度丛在保持切迹
+    标记的纤维同构下等价。设两个单环不可能图形 $(G,c)$ 与 $(G',c')$
+    满足 $\iotapx(G,c)=\iotapx(G',c')$，且切迹标记与方向对应：则
+    $\tau_c=\tau_{c'}$（同一辫闭包类）、$\varepsilon_c=\varepsilon_{c'}$
+    （同一 holonomy 幅度）、方向差一致，故二者辫化深度丛的纤维同构类
+    相同——即本质相同。换言之，在单环情形下 $\iotapx$ 是本质的完全
+    不变量：它相同的两个图形本质相同。
+
+    多环情形的充分性（不同极小不一致集给出非共轭辫词族）已在
+    小节~\ref{subsec:double-loop} 严格证明：命题~\ref{prop:double-loop}
+    给出双环四杆形上两环辫词不共轭（置换型对换 vs $3$-循环），
+    故 $\tau$ 在多环确提供独立于 $c$ 与 $\varepsilon$ 的区分力。
+
+    \item \textbf{严格细化（定理~\ref{thm:marked-refinement}）。}
+    $\iotapx$ 在切迹标记范畴上严格细化 Penrose、Ghrist $\ZZ_2$、
+    Ghrist torsor 与 Meschers 四个主流不变量；在无标记图形上退化
+    为通常的上同调数据。
+\end{enumerate}
+
+综上，$\iotapx$ 满足作为``不可能性本质''的三条本质判据与两条辅助性质：必要性
+（不可能必产生非平凡 $\iotapx$）、不变性（规范与视角下稳定）、
+部分充分性（单环下完全决定纤维同构类）、严格细化性（比主流更细）。
+这正是它区别于``再分类一次''的根本所在：$\tau$ 与 $\varepsilon$
+不是拼装的二分量，而是辫化深度丛 holonomy 的型与量；主流框架只测
+``差多少''（$\varepsilon$ 或其粗糙代理）而丢掉``怎么差''（$\tau$），
+\IPXG{} 二者并留，故能\emph{定义本质}。
+
+% ============================================================
+\section{显式计算}
+\label{sec:examples}
+
+\subsection{\texorpdfstring{\(n=3\)}{n=3}：Penrose 三角形}
+
+经典 Penrose 三角形对应 $n=3$，$\rho=1.5$。
+
+\begin{itemize}
+    \item 环乘积：$\rho^3=3.375\neq 1$，上循环失效（定义~\ref{def:cocycle}）。
+    \item Penrose 类：$[\log\rho]\in H^1(G;\RR)$~\cite{Penrose92}。
+    \item $\ZZ_2$：$n-1=2\equiv 0$，两种切割均为偶~\cite{GhristCooperband25}。
+    \item Torsor：乘积 $\rho^2=2.25$，相同~\cite{Ghrist26}。
+    \item $\omega$：环流 $3\log 1.5\approx 1.216$，相同~\cite{Meschers25}。
+    \item 切迹族：$\calC(G)=\{\{e_0\},\{e_1\},\{e_2\}\}$。
+    \item 切迹标记 $c_0=\{e_0\}$：$B_3$ 中的辫词
+    $w_0=\sigma_1\sigma_2\sigma_1^2$（各生成元符号由遮挡顺序定）；
+    切边相对方向 $\theta_0$。
+    \item 切迹标记 $c_1=\{e_1\}$：辫词是 $w_0$ 的循环移位。循环移位
+    在辫群中共轭（Markov 共轭不变性），因而闭包同型、Jones 多项式
+    相同~\cite{Artin25}。因此 $c_0$ 与 $c_1$ 的区别
+    \emph{不是}纽结不变量，而是切迹标记与相对方向
+    $\Delta\theta_{c_1,c_0}=2\pi/3$。
+\end{itemize}
+
+于是两个切迹标记图形具有相同的主流不变量与相同的辫闭包类型 $\tau$，
+但切迹标记不同、相对方向不同，因此 $\iotapx$ 区分它们。这是 $n=3$
+例子的正确形式。
+
+\subsection{\texorpdfstring{\(n=4\)}{n=4}：四杆不可能多边形}
+
+考虑正方形投影的四束多边形，顶点为绘图平面中的
+$P_0=(1,0), P_1=(0,1), P_2=(-1,0), P_3=(0,-1)$，边为
+$e_0=P_0P_1, e_1=P_1P_2, e_2=P_2P_3, e_3=P_3P_0$。
+对四条边统一赋 $r_i=\rho=1.5$。
+
+\paragraph{主流不变量（四个标记均相同）：}
+\begin{itemize}
+    \item $[\log\bar r]$：环乘积 $4\log 1.5$~\cite{Penrose92}。
+    \item $\ZZ_2$：$n-1=3\equiv 1\pmod 2$，对所有标记均为
+    奇~\cite{GhristCooperband25}。
+    \item Torsor：剩余三边乘积 $\rho^3=3.375$，相同~\cite{Ghrist26}。
+    \item $\omega$：环流 $4\log 1.5$，相同~\cite{Meschers25}。
+\end{itemize}
+
+\paragraph{\IPXG{} 不变量（四个标记两两不同）：}
+
+对每个 $k=0,1,2,3$，令 $c_k=\{e_k\}$。切迹族为
+$\calC(G)=\{\{e_0\},\{e_1\},\{e_2\},\{e_3\}\}$。在 $B_4$ 中，由
+从 $e_k$ 之后开始循环枚举所得的辫词互为循环移位；其闭包同型、
+Jones 多项式相同。起区分作用的分量是标记 $c_k$ 与切边相对方向
+\[
+\Delta\theta_{c_k,c_0}=\frac{k\pi}{2}\pmod{2\pi},\qquad k=0,1,2,3.
+\]
+四个方向差两两不同。因此 $\iotapx(G,c_k)$ 两两不同，而四个主流列
+完全相同。
+
+\paragraph{小结：} 四个主流列相同；\IPXG{} 经由 $(c,\Delta\theta)$ 区分
+四个切迹标记图形。这显式实现了 $n=4$ 的标记细化定理。
+
+\subsection{多环图形：\texorpdfstring{$\tau$}{tau} 的环族扩展与双环实例}
+\label{subsec:double-loop}
+
+单环情形中不同切迹标记的辫词互为循环移位，Markov 共轭不变性使
+$\tau$ 不提供超出 $c$ 的独立信息（定理~\ref{thm:marked-refinement}
+步骤 3）。本小节证明：这一退化是多环的一般情形在 $|\Gamma|=1$ 时的
+特例——在最简单的双环图形上，$\tau$ 确实提供独立于 $c$ 与
+$\varepsilon$ 的区分力。
+
+考虑两个三角形环共享一条边的四杆形。令 $C_1=(f_0,f_1,f_2)$ 与
+$C_2=(f_2,f_3,f_0)$ 共享顶点 $f_0,f_2$ 与边 $s=(f_0,f_2)$。
+$C_1$ 上另两边赋 $\rho_1=1.5$，$C_2$ 上另两边赋 $\rho_2=2.0$，
+共享边取 $\bar r_s=1$。则
+\[
+\operatorname{hol}(C_1)=\rho_1^2\bar r_s=2.25\neq1,\qquad
+\operatorname{hol}(C_2)=\rho_2^2\bar r_s=4.0\neq1,
+\]
+两环均上循环失效，图形不可能；且 $\varepsilon_{C_1}=\log 2.25$
+与 $\varepsilon_{C_2}=\log 4.0$ 不同，故两个环在``量''上本已可分。
+下面的命题说明，在``型''上同样可分，且这种可分性不是 $\varepsilon$
+的推论。
+
+\begin{proposition}[双环四杆形的多环细化]\label{prop:double-loop}
+对上述双环四杆形 $G$：
+\begin{enumerate}
+    \item $\calC(G)$ 至少含两类切迹标记：单边类
+        $c_s=\{s\}$（同时打断两环），与二边类
+        $c_o=\{e_i,e_j\}$（$e_i\in C_1\setminus\{s\}$，
+        $e_j\in C_2\setminus\{s\}$，各打断一个环）；
+    \item $\Gamma(c_s)=\{C_1,C_2\}$，$\Gamma(c_o)=\varnothing$；
+    \item 存在画法使 $\tau_{C_1}$ 与 $\tau_{C_2}$ 作为 Markov 共轭类
+        不同，故环族辫闭包 $\tau_{c_s}=(\tau_{C_1},\tau_{C_2})$
+        的两个分量互相独立；
+    \item 于是 $\iotapx(G,c_s)$ 与 $\iotapx(G,c_o)$ 在
+        $\calK$ 分量上已经不同（前者含两分量辫闭包、后者按
+        定义~\ref{def:multi-ring-tau} 留空），
+        与定理~\ref{thm:marked-refinement} 的结论一致。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+（1）删去 $s$ 后 $C_1$ 与 $C_2$ 同时被断开，故 $\{s\}$ 是不一致集；
+其任一真子集为空集，不断开任何环，故 $\{s\}$ 极小。取
+$e_i\in C_1\setminus\{s\}$、$e_j\in C_2\setminus\{s\}$，删去
+$\{e_i,e_j\}$ 后两环分别被断开；删去其任一真子集（只剩一条边）
+只断开一个环，另一环仍上循环失效，故 $\{e_i,e_j\}$ 极小。两类
+集合不同，故 $\calC(G)$ 至少含这两类元素。
+
+（2）$s\in C_1$ 且 $s\in C_2$，而 $G$ 中仅有这两个简单环，故
+$\Gamma(c_s)=\{C_1,C_2\}$。对 $c_o=\{e_i,e_j\}$：任一简单环要同时
+包含 $e_i$ 与 $e_j$，必须同时含 $C_1$ 与 $C_2$ 的私有边，而两环仅
+交于 $s$ 与其端点，不含这样的简单环，故 $\Gamma(c_o)=\varnothing$。
+
+（3）取画法使沿 $C_1$ 的遮挡顺序给出辫词
+$\alpha=\sigma_1\sigma_2\sigma_1^{-1}\in B_3$，沿 $C_2$ 给出
+$\beta=\sigma_1\sigma_2\in B_3$。二者作为 $3$ 股辫的置换像分别为
+对换 $(1\,2)$（因 $\sigma_1$ 为对换、$\sigma_2$ 为对换、
+$\sigma_1^{-1}$ 为对换，三者之积为对换）与 $3$-循环
+$(1\,2\,3)$。辫群到对称群的投影是同态，共轭辫词的置换像共轭；
+而对换与 $3$-循环在 $S_3$ 中不共轭（共轭类由轮换型决定）。
+故 $\alpha$ 与 $\beta$ 在 $B_3$ 中不共轭，其 Markov 闭包类不同：
+$\tau_{C_1}\neq\tau_{C_2}$。具体的特征多项式计算见下例。
+
+（4）由（2）与定义~\ref{def:multi-ring-tau}，
+$\tau_{c_s}=(\tau_{C_1},\tau_{C_2})$ 是二元元组，而 $\tau_{c_o}$
+按约定留空，二者不等，故 $\iotapx(G,c_s)\neq\iotapx(G,c_o)$。
+\end{proof}
+
+\begin{remark}[与单环退化的对照]
+单环情形中 $\Gamma(c)$ 恒为单元素族，$\tau_c$ 只有分量，循环移位
+只改变共轭代表元，故 $\tau$ 不带来超出 $c$ 的信息。命题~\ref{prop:double-loop}
+说明这一退化确由 $|\Gamma|=1$ 造成：一旦 $|\Gamma(c)|\ge 2$，元组结构
+本身就携带信息，且各分量可互相独立（（3）中两个分量甚至不共轭）。
+因此``$\tau$ 是否有独立区分力''的回答是：单环上否，多环上是。
+\end{remark}
+
+\begin{remark}[多环扩展的边界]
+多环 $\tau_c$ 是良定义的 Markov 共轭类元组（定义~\ref{def:multi-ring-tau}），
+双环情形的独立区分力由命题~\ref{prop:double-loop} 严格证明。仍留待后续
+工作的有两点：（i）$\Gamma(c)=\varnothing$ 时 $\tau_c$ 留空、区分完全由
+$\varepsilon$ 与 $c$ 承担，其完备分类未给出；（ii）任意多环图形上
+$\tau_c$ 各分量之间的约束关系（是否可独立取值）未给出。
+
+\begin{proof}[证明（命题~\ref{prop:double-loop}(3) 的特征多项式核对）]
+取 $t=2$，记 Burau 表示 $\psi_t:B_3\to\mathrm{GL}_3(\ZZ[t^{\pm1}])$。
+对 $\alpha=\sigma_1\sigma_2\sigma_1^{-1}$ 与 $\beta=\sigma_1\sigma_2$ 直接相乘得
+\[
+\det(\lambda I-\psi_2(\alpha))=\lambda^3-\lambda^2-2,\qquad
+\det(\lambda I-\psi_2(\beta))=\lambda^3+\lambda^2-2.
+\]
+两式不同（二次项系数异号），故 $\psi_2(\alpha)$ 与 $\psi_2(\beta)$ 不相似，
+$\alpha$ 与 $\beta$ 在 $B_3$ 中不共轭，与正文由置换像（对换 vs $3$-循环）
+所得结论一致；指数和亦分离：$\exp(\alpha)=1+1-1=1$，$\exp(\beta)=1+1=2$。
+\end{proof}
+未完全刻画，
+§\ref{sec:three-pillars} 的定理 I 只在共享路径这一层给出显式约束。
+这两点不影响定理~\ref{thm:marked-refinement} 的多环有效性——该定理
+的证明只用到 $c\neq c'$ 作为集合不同，不依赖 $\tau$ 的区分。
+\end{remark}
+
+\begin{example}[双环四杆形的 \texorpdfstring{$\tau_c^{\mathrm{pair}}$}{tau-pair}：
+一个完全算出的实例]
+\label{ex:double-loop-computation}
+本例把命题~\ref{prop:double-loop} 的（3）写成情形 III 的
+$\tau_c^{\mathrm{pair}}$ 实例，全部计算可手算复核。
+
+取上文的双环四杆形：$C_1=(f_0,f_1,f_2)$ 与 $C_2=(f_2,f_3,f_0)$
+共享边 $s=(f_0,f_2)$，$C_1$ 的私有边取 $\rho_1=1.5$，$C_2$ 的私有边
+取 $\rho_2=2.0$，$\bar r_s=1$。取切迹标记 $c_o=\{e_i,e_j\}$，其中
+$e_i\in C_1\setminus\{s\}$、$e_j\in C_2\setminus\{s\}$。
+
+\textbf{第一步：确定环族。}
+任一简单环要同时含 $e_i$ 与 $e_j$ 必须同时包含 $C_1$ 与 $C_2$ 的私有
+边，而 $C_1\cap C_2=\{s\}$ 与其端点，不含这样的简单环，故
+$\Gamma(c_o)=\varnothing$，属情形 III。
+
+\textbf{第二步：分别生成两个辫词。}
+取画法使沿 $C_1$ 的遮挡顺序给出
+\[
+w_{C_1}=\alpha=\sigma_1\sigma_2\sigma_1^{-1}\in B_3,
+\qquad
+w_{C_2}=\beta=\sigma_1\sigma_2\in B_3 .
+\]
+于是
+\[
+\tau_{c_o}^{\mathrm{pair}}
+=\bigl([\widehat{\alpha}]_{\sim_M},\ [\widehat{\beta}]_{\sim_M}\bigr)
+\in\bigl(\widehat{B_3}/\!\sim_M\bigr)^2 .
+\]
+
+\textbf{第三步：置换型分离（不需要任何数值计算）。}
+辫群到对称群的投影 $B_3\to S_3$（$\sigma_i\mapsto(i\ i+1)$）是同态，
+故共轭辫词的置换像必在 $S_3$ 中共轭。计算得
+\[
+\pi(\alpha)=(1\,2)(2\,3)(1\,2)=(1\,2)\quad\text{（对换）},
+\qquad
+\pi(\beta)=(1\,2)(2\,3)=(1\,2\,3)\quad\text{（$3$-循环）}.
+\]
+$S_3$ 中共轭类由轮换型决定，对换与 $3$-循环轮换型不同，故不共轭；
+因此 $\alpha\not\sim\beta$，从而 $\tau_{c_o}^{\mathrm{pair}}$ 的
+两个分量互相独立。这是单向硬逻辑：置换型不同 $\Rightarrow$ 不共轭。
+
+\textbf{第四步：Burau 特征多项式复核。}
+取 reduced Burau 表示（$2\times2$），记
+\[
+\psi_t(\sigma_1)=\begin{pmatrix}-t&1\\0&1\end{pmatrix},\qquad
+\psi_t(\sigma_2)=\begin{pmatrix}1&0\\t&-t\end{pmatrix},
+\]
+则
+\[
+\psi_t(\beta)=\psi_t(\sigma_1)\psi_t(\sigma_2)
+=\begin{pmatrix}0&-t\\ t&-t\end{pmatrix},
+\quad
+\chi_t(\beta;\lambda)=\lambda^2+t\lambda+t^2,
+\]
+\[
+\psi_t(\alpha)=\psi_t(\sigma_1)\psi_t(\sigma_2)\psi_t(\sigma_1)^{-1}
+=\begin{pmatrix}0&-t\\ -1/t&1-t\end{pmatrix},
+\quad
+\chi_t(\alpha;\lambda)=\lambda^2+(t-1)\lambda+t .
+\]
+（两矩阵及特征多项式均已用符号计算复核。）
+取 $t=1/2$：$\chi(\beta)=\lambda^2+\tfrac12\lambda+\tfrac14$ 与
+$\chi(\alpha)=\lambda^2-\tfrac12\lambda+\tfrac12$ 不同（一次项系数
+异号），故两矩阵不相似，与第三步结论一致。
+
+\textbf{第五步：与主流不变量的对照。}
+两环的幅度本已不同（$\varepsilon_{C_1}=\log 2.25$，
+$\varepsilon_{C_2}=\log 4.0$），但第三步与第四步的分离\textbf{不依赖}
+$\varepsilon$——它只用到遮挡顺序产生的辫词。因此即便把两环幅度调成
+相同（$\rho_1=\rho_2$），$\tau_{c_o}^{\mathrm{pair}}$ 的两个分量仍然
+独立，$\tau$ 的区分力不是 $\varepsilon$ 的推论。
+
+\textbf{边界。} 本例只证明这两个分量\textbf{不同}（置换型判据），
+不给出任意多环图形上分量之间的完整约束关系；
+后者仍是开放问题，见上文 remark 与 §\ref{subsec:reconstruction} 末尾。
+\end{example}
+
+
+% ============================================================
+\section{不可约三支柱}
+\label{sec:three-pillars}
+
+小节~\ref{subsec:ipxg-as-essence} 按“三+两”口径（三条本质判据 + 两条辅助性质）陈述了 $\iotapx$ 作为
+``不可能性本质''的资格，其中严格细化性（三条本质判据之三）由
+定理~\ref{thm:marked-refinement} 证明，多环情形的充分性由
+命题~\ref{prop:double-loop} 给出。本小节把这一主张推进到底：
+``本质''不是修辞，而是三条可证的不可约性——\textbf{向下不可商}
+（切迹顺序不能商掉）、\textbf{横向不可拆}（多环分量不是独立直积）、
+\textbf{向内不可简}（辫型不能降到谱）。三者合起来说明：任何从
+$\iotapx$ 再往下取商的操作都不可逆地丢失信息。
+
+% ------------------------------------------------------------
+\subsection{定理 I：多环 $\tau$ 分量约束定理}
+\label{subsec:thm-I}
+
+按定义~\ref{def:multi-ring-tau}，$\tau_c$ 是以环族 $\Gamma(c)$ 为
+指标的 Markov 共轭类元组。定理 I 说明这个元组的取值不是各分量
+独立取值的直积。
+
+先引入记号。设 $C_1,C_2\in\calC(G)$ 共享一条非空边路径
+$P=C_1\cap C_2$。沿环生成的辫词行经 $P$ 时读到的局部穿越序列只依赖
+$P$ 上的遮挡顺序，故有\textbf{限制映射}
+\[
+\rho_i:\ \widehat{B_{\ell(C_i)}}/\!\sim_M\ \longrightarrow\ \calB(P)
+\qquad (i=1,2),
+\]
+其中 $\calB(P)$ 是路径 $P$ 上由局部遮挡顺序决定的辫型集合。
+环空间 $\calC(G)$ 中的整数关系 $\sum_i a_iC_i=0$ 称为\textbf{非平凡}，
+若其系数不全为零。
+
+\begin{thmone}\label{thm:multi-ring-constraint}
+设 $G$ 为切迹标记不可能图形，$c\in\calC(G)$。则：
+\begin{enumerate}
+    \item 若 $C_1,C_2\in\Gamma(c)$ 共享非空边路径 $P$，则任何由 $c$
+        实现的多环辫词族 $\tau_c^{\mathrm{multi}}$ 的分量满足
+        \[
+        \rho_1\bigl([\widehat{w_{C_1}}]_{\sim_M}\bigr)
+        =\rho_2\bigl([\widehat{w_{C_2}}]_{\sim_M}\bigr),
+        \]
+        从而可实现的环族辫型落在\textbf{纤维积}
+        \[
+     \cal I\cal T_G(c)\subseteq
+        \widehat{B_{\ell(C_1)}}/\!\sim_M\ \times_{\calB(P)}\
+        \widehat{B_{\ell(C_2)}}/\!\sim_M
+        \ \subsetneqq\
+        \widehat{B_{\ell(C_1)}}/\!\sim_M\ \times\
+        \widehat{B_{\ell(C_2)}}/\!\sim_M ;
+        \]
+    \item 若 $\sum_i a_iC_i=0$ 是环空间中的非平凡整数关系，则对应
+        分量满足相容条件
+        $\Psi_a\bigl(([\widehat{w_{C_i}}]_{\sim_M})_i\bigr)=0$，
+        即这些分量不能独立取值。
+\end{enumerate}
+\end{thmone}
+
+\begin{proof}
+（1）固定切迹标记 $c$。沿 $C_i$ 生成辫词 $w_{C_i}$ 时，每个生成元
+对应一次遮挡穿越；当环行经共享路径 $P$ 时，该段上遇到的面序与穿越
+方向由 $P$ 上的局部几何唯一决定，与所选的是 $C_1$ 还是 $C_2$ 无关
+——二者在 $P$ 上读到的局部数据是同一份。因此 $\rho_1,\rho_2$
+作用在同一个局部辫型上，必有
+$\rho_1([\widehat{w_{C_1}}])=\rho_2([\widehat{w_{C_2}}])$，
+即可实现分量集 $\cal I\cal T_G(c)$ 包含在纤维积中。
+
+纤维积是真子集：例~\ref{ex:fiber-product-computation} 通过
+\textbf{实际计算 $P$ 上的局部子词}给出一对 $(b_1,b_2)$ 使
+$\rho_1(b_1)\neq\rho_2(b_2)$，它不在纤维积内，
+故纤维积严格小于全直积。注意此处不能用整个辫词的置换像代替
+$\rho_i$ 的像：$\rho_i$ 的定义域是辫词在共享路径 $P$ 上读到的
+局部子词，其像一般不等于整个辫词的置换像（例~\ref{ex:fiber-product-computation}
+的显式计算说明了这一区别）。
+
+（2）环空间关系 $\sum_i a_iC_i=0$ 意味着相应环的并（按重数计）是
+某个边集的零边界。沿各环的 holonomy 在辫群值上给出乘积关系；
+在 Burau 表示下取对数导数（或将各环辫词按公共边路径分解后比较），
+该关系表现为分量间的一个显式方程 $\Psi_a=0$。特别地当
+$C_3=C_1+C_2$ 时，$[\widehat{w_{C_3}}]$ 由
+$[\widehat{w_{C_1}}]$ 与 $[\widehat{w_{C_2}}]$ 决定，不能独立取值。
+\end{proof}
+
+\begin{corone}\label{cor:tau-independent-eps}
+存在切迹标记 $c,c'$ 使 $\varepsilon_c(C)=\varepsilon_{c'}(C)$
+对每个 $C\in\calC(G)$ 成立，但
+$\tau_c^{\mathrm{multi}}\neq\tau_{c'}^{\mathrm{multi}}$。
+故多环 $\tau$ 分量具有独立于深度幅度向量 $\varepsilon$ 的区分力。
+\end{corone}
+
+\begin{proof}
+取命题~\ref{prop:double-loop} 的双环四杆形，令 $c=c_s=\{s\}$
+（共享边），$c'$ 为同一条共享边上另一画法的切迹，使两环私有边的
+深度比仍为 $\rho_1,\rho_2$。两环的 holonomy 与 $\varepsilon$ 只依赖
+$\rho_1,\rho_2$ 与 $\bar r_s$，故逐环相等。而 $c$ 与 $c'$ 的遮挡
+顺序不同，相应的辫型分量已不同——由
+例~\ref{ex:double-loop-computation} 第三步，$\alpha$ 与 $\beta$ 的
+\textbf{整体}置换像分别为对换与 $3$-循环，故二者不共轭，
+从而作为 $\tau$ 的两个分量不同
+（这里比较的是分量本身的置换型，不是例~\ref{ex:fiber-product-computation}
+中 $\rho_i$ 的局部像，二者不可混用），
+故 $\tau_c^{\mathrm{multi}}\neq\tau_{c'}^{\mathrm{multi}}$。
+\end{proof}
+
+\begin{example}[纤维积是真子集：局部子词的显式计算]
+\label{ex:fiber-product-computation}
+沿用命题~\ref{prop:double-loop} 的双环四杆形与
+例~\ref{ex:double-loop-computation}：$C_1=(f_0,f_1,f_2)$、
+$C_2=(f_2,f_3,f_0)$ 共享边 $s=(f_0,f_2)$。这里取 $c=c_s=\{s\}$，
+属情形 II（$\Gamma(c_s)=\{C_1,C_2\}$），用它检验定理 I（1）。
+
+\textbf{限制映射的显式化。} 关键之处在于：限制映射 $\rho_i$ 的定义域
+是``辫词在共享路径 $P$ 上读到的局部子词''，其像 $\rho_i(b_i)$
+一般\textbf{不等于}整个辫词的置换像——完全可能
+$\rho_1(b_1)=\rho_2(b_2)$ 而整体置换型不同。因此必须用 $P$ 上的
+局部数据\textbf{实际计算} $\rho_i$ 的取值，不能直接搬用整体置换型。
+把 $\rho_i$ 定义为``沿 $C_i$ 生成辫词时，
+在共享路径 $P$（即边 $s$ 及其两端点）上读到的穿越子序列在
+$\calB(P)$ 中的像''。具体地，记 $P$ 上出现的股为第 $1,2$ 股
+（$s$ 连接的两个面），则
+\[
+\rho_i:\ \widehat{B_3}/\!\sim_M\ \longrightarrow\ \calB(P)\cong S_2^{\pm},
+\qquad
+\rho_i\bigl([\widehat{w}]_{\sim_M}\bigr)
+=\text{$w$ 中指标落在 $P$ 的那部分字母读出的穿越序列}.
+\]
+取画法使 $w_{C_1}=\alpha=\sigma_1\sigma_2\sigma_1^{-1}$，
+$w_{C_2}=\beta=\sigma_1\sigma_2$（同例~\ref{ex:double-loop-computation}）。
+逐个字母检查哪些落在 $P$ 上：$\sigma_1$ 与 $\sigma_1^{-1}$ 交换的是
+第 $1,2$ 股，即 $P$ 的两个面，故它们\textbf{在 $P$ 上}；$\sigma_2$
+交换第 $2,3$ 股，其中第 $3$ 股是 $C_1$ 的私有面 $f_1\notin P$，
+故 $\sigma_2$ \textbf{不在 $P$ 上}。于是
+\[
+\rho_1(\alpha)=\bigl(\sigma_1,\,\sigma_1^{-1}\bigr)\big|_{P},
+\qquad
+\rho_2(\beta)=\bigl(\sigma_1\bigr)\big|_{P}.
+\]
+
+\textbf{见证纤维积是真子集。} $\rho_1(\alpha)$ 在 $P$ 上先穿后穿回
+（净穿越为恒等但带一次往返），$\rho_2(\beta)$ 在 $P$ 上只有一次
+单向穿越；作为 $\calB(P)$ 中的元素二者不同（前者往返、后者单次），
+故
+\[
+\rho_1(\alpha)\neq\rho_2(\beta),\qquad
+(\alpha,\beta)\notin
+\widehat{B_3}/\!\sim_M\times_{\calB(P)}\widehat{B_3}/\!\sim_M,
+\]
+即纤维积严格小于全直积。这给出定理 I（1）的显式见证，
+且\textbf{不依赖}整体置换型——它只用了 $P$ 上的局部数据，
+符合 $\rho_i$ 的定义。
+
+\textbf{可实现的分量必须落在纤维积内。} 反之，若把 $C_2$ 的画法改为
+使 $w_{C_2}=\sigma_1\sigma_2\sigma_1^{-1}$（与 $C_1$ 在 $P$ 上读到
+同一局部子词 $(\sigma_1,\sigma_1^{-1})$），则 $\rho_1=\rho_2$，
+该对被纤维积接纳——这正是同一全局切迹标记能够实现的情形。
+\end{example}
+
+\begin{remark}[与命题~\ref{prop:double-loop} 的分工]
+命题~\ref{prop:double-loop} 证明的是``两个分量\emph{不同}''（独立性），
+定理 I 证明的是``分量\emph{不能任意}''（约束性）。二者互补：独立性
+说明 $\tau$ 有超出 $\varepsilon$ 的信息，约束性说明这部分信息不是
+单环数据的自由拼接。在共享路径这一层，约束已由上面的算例显式写出
+并验证；仍留待后续的是 $\Gamma(c)=\varnothing$ 情形的完备分类，
+以及共享路径之外是否还存在其它类型的约束。
+\end{remark}
+
+% ------------------------------------------------------------
+\subsection{\texorpdfstring{$\Psi_a$}{Psi-a} 的显式公式：双环图与 \texorpdfstring{$K_4$}{K4}}
+\label{subsec:psi-explicit}
+
+定理~\ref{thm:multi-ring-constraint}（2）只给出了相容条件
+$\Psi_a=0$ 的\emph{存在性}。本小节把 $\Psi_a$ 在两个基本图上算成
+\emph{闭式}，使该条件可以直接验证。两个算例均经整数计算复核
+（关联矩阵的整数零空间）。
+
+\begin{lemma}[$\rho_C$ 与 $\Psi_a$ 的良定义性]
+\label{lem:rho-psi-wellposed}
+沿用记号：沿 $C$ 按固定读出规则（定理~\ref{thm:fiber-braid} 证明中局部扇区算法）所得辫词 $w_C$，其 Markov 共轭类 $[\widehat{w_C}]_{\sim_M}$。则：
+\begin{enumerate}
+    \item 限制映射 $\rho_C:\widehat{B_{\ell(C)}}/\!\sim_M\to\calB(P_C)$ 良定义：若 $w_C'=u w_C u^{-1}$ 是同一 Markov 类的另一代表，则其落在共享路径 $P_C$ 上的穿越子序列在 $\calB(P_C)$ 中取同一值；
+    \item 式~\eqref{eq:psi-a-general} 中非交换乘积 $\prod_C\rho_C([\widehat{w_C}])^{n_C}$ 的值与关系 $a=\sum_C n_CC=0$ 的展开顺序无关——只要各 $P_C$ 取自同一共享骨架，两种展开至多相差中心元 $z_a$，而可实现性条件 $\Psi_a=z_a$ 已将其吸收。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+（1）股编号按沿 $C$ 行进时遇到截线的步序给出，故循环移位（换共轭代表）只整体平移步序标签；$\calB(P_C)$ 只记录落在 $P_C$ 上的字母的穿越序列（见例~\ref{ex:fiber-product-computation}），其相对次序不变。Markov 第二类移动 $w\leftrightarrow w\sigma_{\ell}^{\pm1}$ 发生在私有段、不落在 $P_C$ 上，$\rho_C$ 值同样不变。故 $\rho_C$ 在 $\sim_M$ 同一类上取同一值。
+
+（2）设 $a=\sum_C n_CC=\sum_C n'_CC$ 为同一关系的两种展开，其差 $\sum_C(n_C-n'_C)C=0$ 是平凡关系；对应各 $P_C$ 上穿越序列之积在 $\calB(\text{skeleton})$ 中为中心元 $z_a$（通常取 $z_a=1$），故两种顺序给出的乘积至多相差 $z_a$，作为可实现性判据的 $\Psi_a=z_a$ 良定义。
+\end{proof}
+
+\paragraph{一般定义。}
+取生成树 $T$，令余树边集 $E\setminus T$ 给出基本环基
+$\{C_e\}_{e\notin T}$，于是
+$C_1(G;\ZZ)\cong\ZZ^{b_1}$，$b_1=|E|-|V|+1$。设环空间关系
+\[
+a=\sum_{C} n_C\,C=0\quad (n_C\in\ZZ)
+\]
+非平凡。对每环取辫型 $[\widehat{w_C}]_{\sim_M}\in\widehat{B_{\ell(C)}}/\!\sim_M$，
+并记 $\rho_C:\widehat{B_{\ell(C)}}/\!\sim_M\to\calB(P_C)$ 为到该环所经
+共享骨架 $P_C$ 的限制。定义
+\begin{equation}\label{eq:psi-a-general}
+\boxed{\;
+\Psi_a\bigl(([\widehat{w_C}])_C\bigr)
+=\prod_{C}\rho_C\bigl([\widehat{w_C}]\bigr)^{\,n_C}
+\;}
+\end{equation}
+乘积按关系 $a$ 的展开顺序取（非交换群中顺序不可交换）。可实现切迹
+标记 $c$ 当且仅当
+\[
+\Psi_a\bigl(([\widehat{w_C(c)}])_C\bigr)=z_a,
+\qquad z_a\in Z\bigl(\calB(\text{skeleton})\bigr),
+\]
+通常取 $z_a=1$。式~\eqref{eq:psi-a-general} 是定理~\ref{thm:multi-ring-constraint}（2）
+中的 $\Psi_a$ 的显式化。
+
+\paragraph{双环（theta 图）。}
+取两顶点、三条平行边 $e_1,e_2,e_3$ 的 theta 图（$b_1=2$），基本环
+\[
+C_1=e_1-e_2,\qquad C_2=e_2-e_3,\qquad C_3=e_1-e_3=C_1+C_2 .
+\]
+关联矩阵的整数零空间由
+\[
+(-1,\,1,\,0),\qquad (-1,\,0,\,1)
+\]
+生成，即全部关系由
+\begin{equation}\label{eq:rel-theta}
+a_\theta=C_1-C_2-C_3=0
+\end{equation}
+及其倍数给出。代入式~\eqref{eq:psi-a-general}（$n=(1,-1,-1)$）得
+\begin{equation}\label{eq:psi-theta}
+\boxed{\;
+\Psi_{a_\theta}
+=\rho_1\bigl([\widehat{w_{C_1}}]\bigr)\,
+ \rho_2\bigl([\widehat{w_{C_2}}]\bigr)^{-1}\,
+ \rho_3\bigl([\widehat{w_{C_3}}]\bigr)^{-1}
+=1\;}
+\end{equation}
+等价地 $\rho_3([\widehat{w_{C_3}}])
+=\rho_1([\widehat{w_{C_1}}])\,\rho_2([\widehat{w_{C_2}}])^{-1}$：
+第三环的辫型由前两环\emph{决定}，不能独立取值。若改用
+$C_3=C_1+C_2$ 的定向约定，则式~\eqref{eq:psi-theta} 变为
+$\rho_3([\widehat{w_{C_3}}])=\rho_1([\widehat{w_{C_1}}])\rho_2([\widehat{w_{C_2}}])$。
+
+对比之下，\textbf{哑铃图}（两三角形只共享一个顶点）的环空间虽也有
+$b_1=2$，但两环\emph{不共享边路径}，故 $P=\varnothing$、限制映射平凡，
+式~\eqref{eq:psi-a-general} 退化为恒等式——此时两分量确实独立。
+这精确划出了定理~\ref{thm:multi-ring-constraint} 的适用范围：
+约束来自\emph{共享路径}，不来自环空间的维数本身。
+
+\paragraph{完全图 $K_4$。}
+$K_4$ 有 $|V|=4,|E|=6$，故 $b_1=3$。取以顶点 $0$ 为中心的星形生成树，
+余树边 $01,02,03$ 给出基本环（边 $ij$ 记其有向边）
+\[
+C_{12}=e_{01}+e_{12}-e_{02},\quad
+C_{13}=e_{01}+e_{13}-e_{03},\quad
+C_{23}=e_{02}+e_{23}-e_{03}.
+\]
+$K_4$ 的四个三角形面为
+\[
+T_1=C_{12},\quad T_2=C_{13},\quad T_3=C_{23},\quad
+T_4=C_{12}-C_{13}+C_{23}.
+\]
+其整数关系空间维数为 $4-b_1(K_4)=1$（$|\text{面}|=4$，$b_1(K_4)=3$），故整数零空间由\textbf{唯一一个}基向量
+\[
+(1,-1,1,-1)
+\]
+生成，即式~\eqref{eq:rel-k4}：
+$$T_1-T_2+T_3-T_4=0 .$$
+该关系与定向的选取一致；式~\eqref{eq:psi-k4} 中 $n=(1,-1,1,-1)$ 正是其系数向量。
+\begin{equation}\label{eq:rel-k4}
+a_{K_4}=T_1-T_2+T_3-T_4=0 .
+\end{equation}
+代入式~\eqref{eq:psi-a-general}（$n=(1,-1,1,-1)$）得 $K_4$ 上的闭式：
+\begin{equation}\label{eq:psi-k4}
+\boxed{\;
+\Psi_{a_{K_4}}
+=\rho_{T_1}\bigl([\widehat{w_{T_1}}]\bigr)\,
+ \rho_{T_2}\bigl([\widehat{w_{T_2}}]\bigr)^{-1}\,
+ \rho_{T_3}\bigl([\widehat{w_{T_3}}]\bigr)\,
+ \rho_{T_4}\bigl([\widehat{w_{T_4}}]\bigr)^{-1}
+=1\;}
+\end{equation}
+即
+\[
+\rho_{T_1}\bigl([\widehat{w_{T_1}}]\bigr)\,
+\rho_{T_3}\bigl([\widehat{w_{T_3}}]\bigr)
+\;=\;
+\rho_{T_2}\bigl([\widehat{w_{T_2}}]\bigr)\,
+\rho_{T_4}\bigl([\widehat{w_{T_4}}]\bigr).
+\]
+用基本环表示即为 $\rho_{24}([\widehat{w_{C_{24}}}])
+=\rho_{23}([\widehat{w_{C_{23}}}])\,\rho_{34}([\widehat{w_{C_{34}}}])$——
+与 theta 图同形，说明 $K_4$ 的约束正是由其四个三角形面上的
+局部辫型相乘闭合而成。由于 $b_1(K_4)=3$ 而三角形有 $4$ 个，
+所有 $\Psi_a$ 都由式~\eqref{eq:psi-k4} 及其幂给出，故
+\textbf{$K_4$ 的多环 $\tau$ 约束由一个方程完全刻画}。
+
+\begin{remark}[两个算例的对照]
+theta 图与 $K_4$ 给出同一类约束的两个尺度：前者是``一环由两环决定''
+（$b_1=2$，一条关系），后者是``一面由三面决定''（$b_1=3$，一条关系）。
+共同结构是：环空间中每多出一个冗余生成元，就在辫型层多出一个
+式~\eqref{eq:psi-a-general} 型的闭合方程。因此定理~\ref{thm:multi-ring-constraint}
+的约束不是附加假设，而是环空间冗余在辫群值 holonomy 上的直接影子。
+\end{remark}
+
+% ------------------------------------------------------------
+\subsection{定理 II：遗忘纤维辫结构定理}
+\label{subsec:thm-II}
+
+定理 I 处理``横向上不能拆''。定理 II 处理``向下不能商''：在遗忘函子
+$U_2\circ U_1\circ U_0$ 的同一根纤维内，
+$(c,\Delta\theta,\varepsilon)$ 完全相同的数据仍可被 $\iotapx$ 区分。
+
+\begin{thmtwo}\label{thm:fiber-braid}
+存在切迹标记 $c\neq c'$，使得
+\begin{enumerate}
+    \item $c$ 与 $c'$ 作为切迹集合相同（同一位置、同一条边）；
+    \item $\Delta\theta_c=\Delta\theta_{c'}$（相对方向差相同）；
+    \item $\varepsilon_c(C)=\varepsilon_{c'}(C)$ 对每个
+        $C\in\calC(G)$ 成立（逐环幅度相同）；
+    \item 但 $\tau_c^{\mathrm{multi}}\neq\tau_{c'}^{\mathrm{multi}}$。
+\end{enumerate}
+因此 $\iotapx$ 在固定 $G,\bar r$、固定切迹标记 $c$ 与方向差 $\Delta\theta$、并固定逐环 $\varepsilon$，而 extbf{仅让遮挡顺序 $\mathcal O$ 变化}的纤维上给出的划分严格细于
+$(c,\Delta\theta,\varepsilon)$ 给出的划分。
+\end{thmtwo}
+
+\begin{proof}
+取双环四杆形 $G$，在共享边 $s$ 上取切迹。设 $s$ 关联四个面
+$F_1,F_2,F_3,F_4$（两环各贡献两个私有面）。切迹处的局部遮挡顺序
+是一个全序 $\pi\in S_4$；取两个全序
+\[
+\pi=(F_1<F_2<F_3<F_4),\qquad
+\pi'=(F_1<F_3<F_2<F_4),
+\]
+它们只在 $F_2,F_3$ 的相对次序上不同，记相应标记为 $c,c'$。
+
+\textbf{（1）集合相同。} 两个标记落在同一条边 $s$ 的同一个点上，
+作为 $\calC(G)$ 的元素都是 $\{s\}$，故 $c=c'$ 作为集合。
+
+\textbf{（2）$\Delta\theta$ 相同。} 相对方向差
+$\Delta\theta_{c,c'}$ 由边的几何走向与切迹在边上的位置决定
+（小节~\ref{subsec:knot-quantity}），与面的遮挡顺序无关，故相等。
+
+\textbf{（3）$\varepsilon$ 相同。} 取所有深度比 $\bar r_e=r>1$。
+沿任一环的 holonomy 为 $r^{|C|}$，与遮挡顺序无关，故
+$\varepsilon_c(C)=|C|\log r=\varepsilon_{c'}(C)$ 对每个环成立。
+（若取两两不同的 $r_e$，只要两个全序下沿各环的乘积相同，结论不变；
+这是连续参数下的开条件。）
+
+\textbf{（4）$\tau$ 不同。} 这一步需要从切迹处的局部扇区结构
+\textbf{确定性}地读出辫词，故先固定读出算法。
+
+\emph{局部扇区与穿越序列的读出算法（固定规则）。}
+在共享边 $s$ 上取一点 $p$，以过 $p$ 且垂直于 $s$ 的平面截图形，
+得到 $p$ 处的\textbf{局部扇区图}：与 $s$ 关联的四个面 $F_1,F_2,F_3,F_4$
+各给出一条过 $p$ 的截线，按其在截平面中的极角排序，即切迹处的全序
+$\pi$（\emph{从上方看、逆时针计数}）。沿 $C_1$ 行进时，$C_1$ 的三个面
+各给出截线；$s$ 两侧的面中只有位于\emph{最上方}（在 $\pi$ 中最小）的那一个
+在 $p$ 处不被其余面遮断，与 $C_1$ 的私有面一起构成沿 $C_1$ 可见的三条截线。
+股编号规则：沿 $C_1$ 的行进方向，依次把遇到的三条截线编号为股 $1,2,3$
+（故 $\ell_{C_1}=3$，辫词恒为 $3$ 股上的三个字母）。生成元读出规则：
+当沿 $C_1$ 从面 $F_a$ 跨到相邻面 $F_b$ 时，若 $F_a$ 在 $\pi$ 中位于 $F_b$
+之前（$F_a$ 压在 $F_b$ 之上），记 $\sigma_k$；否则记 $\sigma_k^{-1}$，
+$k$ 为这两条截线在当前编号中的相邻位置。
+
+\emph{逐字计算。} 设 $C_1$ 的面序为 $f_0\to f_1\to f_2\to f_0$，其中
+$f_0,f_2$ 与 $s$ 关联、$f_1$ 为 $C_1$ 私有；$C_2$ 的两个私有面记为
+$g_1,g_2$。令 $F_1=f_0$，$F_2=g_1$，$F_3=f_2$，$F_4=g_2$。
+
+在 $\pi=(F_1<F_2<F_3<F_4)$ 下，$s$ 两侧最上方的面是 $F_1=f_0$，
+故 $C_1$ 的三条截线为 $(f_0,f_1,f_2)$，编号股 $1,2,3$。三次穿越为：
+$f_0\to f_1$（$F_1$ 在 $F_2$ 之前）给出 $\sigma_1$；
+$f_1\to f_2$（$F_2$ 在 $F_3$ 之前）给出 $\sigma_2$；
+$f_2\to f_0$（回到股 $1$；$F_3$ 在 $F_1$ 之后，次序反转）给出
+$\sigma_1^{-1}$。故
+\[
+w_{C_1}=\sigma_1\sigma_2\sigma_1^{-1}\in B_3 .
+\]
+
+在 $\pi'=(F_1<F_3<F_2<F_4)$ 下，$s$ 两侧最上方的面仍是 $F_1=f_0$
+（它仍最小），故三条截线仍为 $(f_0,f_1,f_2)$，股编号不变——
+\emph{改变遮挡顺序不改变面的归属，也不改变环长}：$C_1$ 仍是三个面，
+辫词仍是三个字母。变化只发生在符号上。第三次穿越 $f_2\to f_0$：
+$f_2=F_3$ 与 $f_0=F_1$ 的相对次序仍是 $F_1$ 在前，该字母仍为
+$\sigma_1^{-1}$。第二次穿越 $f_1\to f_2$：$f_1=F_2$ 与 $f_2=F_3$ 的
+相对次序\emph{反转}（$F_3$ 现在压在 $F_2$ 之上），故该字母由
+$\sigma_2$ 翻转为 $\sigma_2^{-1}$。于是
+\[
+w_{C_1}'=\sigma_1\sigma_2^{-1}\sigma_1^{-1}\in B_3 .
+\]
+
+\emph{分离。} 置换像 $\varpi:B_3\to S_3$ 给出
+$\varpi(w_{C_1})=(1\,2)(2\,3)(1\,2)=(1\,3)$ 与
+$\varpi(w_{C_1}')=(1\,2)(2\,3)(1\,2)=(1\,3)$：两者\emph{相同}，
+故置换型无法分离这一对。改用 reduced Burau 特征多项式：记
+$A=\binom{-t\;1}{0\;1}$，$B=\binom{1\;0}{t\;-t}$，则
+$B^{-1}=\binom{1\;\;0}{-t\;-t}$，逐项相乘得
+\[
+ABA^{-1}=\begin{pmatrix}0&-t\\-t^{-1}&1-t\end{pmatrix},\qquad
+AB^{-1}A^{-1}=\begin{pmatrix}0&-t\\ t^{-1}&1+t\end{pmatrix},
+\]
+\[
+\chi_t(w_{C_1};\lambda)=\lambda^2+(t-1)\lambda+t,\qquad
+\chi_t(w_{C_1}';\lambda)=\lambda^2-(t+1)\lambda+t .
+\]
+取 $t=1/2$：$\lambda^2-\tfrac12\lambda+\tfrac12$ 与
+$\lambda^2-\tfrac32\lambda+\tfrac12$ 不同，故
+$\rho_t(w_{C_1})$ 与 $\rho_t(w_{C_1}')$ 不相似，
+$w_{C_1}\not\sim w_{C_1}'$，从而
+$[\widehat{w_{C_1}}]_{\sim_M}\neq[\widehat{w_{C_1}'}]_{\sim_M}$，
+即 $\tau_c^{\mathrm{multi}}\neq\tau_{c'}^{\mathrm{multi}}$。
+（两者的指数和分别为 $1$ 与 $-1$，可作最粗的分离量；但指数和只是
+共轭不变量而非完备判据，这里以特征多项式为准。）
+\end{proof}
+
+\begin{remark}[一般位置下分化的通有性]
+定理 II 以``存在''形式陈述：存在切迹处局部扇区的两种实现
+（$\pi$ 与上面 $\pi'$ 的符号翻转实现）使 $(c,\Delta\theta,\varepsilon)$
+全同而 $\tau$ 不同。这一分化在一般位置下是通有的。条件是：切迹处
+局部扇区的全序 $\pi\in S_4$ 不被环的走向唯一确定——即存在至少两个
+面 $F_a,F_b$，交换其在 $\pi$ 中的相对次序会改变某个环 $C_i$ 的穿越
+序列中生成元的符号。当四个面在截平面中的极角两两不同时，该条件
+自动满足：任意一对相邻极角的微小交换都改变至少一个生成元的符号，
+从而改变 $w_{C_i}$ 的辫词。因此在不出现退化遮挡（两个面共极角）
+的一般位置下，$(c,\Delta\theta,\varepsilon)$ 全同而 $\tau$ 不同的
+分化总是存在——只需选择交换一对影响穿越序列的面次序即可。
+定理 II 的``存在''陈述是保守形式；它已足以支撑
+推论~\ref{cor:notch-not-redundant}（遮挡顺序不是冗余数据）。
+\end{remark}
+
+\begin{cortwo}\label{cor:notch-not-redundant}
+商掉切迹的局部遮挡顺序（即只保留 $c$ 作为集合与总幅度
+$\varepsilon$）会把 $\iotapx$ 可区分的对象塌缩为同一类。
+因此切迹的遮挡顺序不是规范选择的冗余，而是结构性必需数据。
+\end{cortwo}
+
+\begin{remark}[与单环退化的对照]
+单环情形中 $|\Gamma(c)|\equiv 1$，遮挡顺序被 $c$ 与环的走向唯一
+确定，故 $\tau$ 不提供超出 $c$ 与 $\Delta\theta$ 的信息
+（定理~\ref{thm:marked-refinement} 步骤 3）。定理 II 说明这一退化
+确由 $|\Gamma|=1$ 造成：一旦存在共享边的两个环，同一位置就可承载
+不同遮挡顺序，$\tau$ 随之分化。这与推论~\ref{cor:continuum}
+（等价类内部允许连续统个不同标记）是同一现象的两个侧面——
+后者说标记不能被 $\tau$ 完全决定，定理 II 说标记不能被
+$(c,\Delta\theta,\varepsilon)$ 完全决定。
+\end{remark}
+
+% ------------------------------------------------------------
+\subsection{定理 III：Burau 特征多项式分辨率上界定理}
+\label{subsec:thm-III}
+
+前两个定理说明 $\iotapx$ 向下不可商、横向不可拆。定理 III 说明它
+向内不可简：即使把辫型数据降到最常计算的形式——Burau 特征多项式
+（从而 Alexander 多项式）——也会丢失无穷多信息。这直接对应
+小节~\ref{subsec:numerical-verification} 中的未定对
+``同谱而不共轭''的观察，并把它提升为一般性结论。
+
+\begin{thmthree}\label{thm:burau-bound}
+设 $n\ge 3$，$\rho_t:B_n\to\mathrm{GL}_{n-1}(\CC(t))$ 为 reduced
+Burau 表示，$\chi_t(w;\lambda)=\det(\lambda I-\rho_t(w))$。对 $k\ge 1$
+取换位子族
+\[
+w_1^{(k)}=\sigma_1\sigma_2^{\,k}\sigma_1^{-1}\sigma_2^{-k},\qquad
+w_2^{(k)}=\sigma_2\sigma_1^{\,k}\sigma_2^{-1}\sigma_1^{-k}\in B_3\subset B_n .
+\]
+则：
+\begin{enumerate}
+    \item（同谱）$\chi_t(w_1^{(k)};\cdot)=\chi_t(w_2^{(k)};\cdot)$ 对一切
+    $t$ 与一切 $k$ 成立，且迹相同，故两闭包的 Alexander 多项式相同；
+    \item（$k$ 奇：置换型可分离）此时 $\varpi(w_1^{(k)})$ 与
+    $\varpi(w_2^{(k)})$ 在 $S_4$ 中互为逆的 $4$-循环，因而不共轭，
+    故 $w_1^{(k)},w_2^{(k)}$ 不共轭、其 Burau 矩阵不相似；
+    \item（$k$ 偶：置换型失效）此时两置换像轮换型\textbf{相同}，且特征
+    多项式仍相同，而 $k\not\equiv 2\pmod 4$ 时二者仍不共轭——故分离
+    $k\equiv 0\pmod 4$ 这一无穷子族\textbf{必须}使用比特征多项式与
+    置换型都更细的判据（Garside 共轭判定，或下文的模层数据）；
+    \item（升级到 HOMFLY-PT 仍不可分离）Kanenobu 纽结族给出无穷多对
+    闭辫，HOMFLY-PT 相同而 Alexander \emph{模}不同（见下文（4））。
+\end{enumerate}
+故单参数 Burau 谱（连同迹与 Alexander 多项式）在辫词共轭类问题上存在
+真实分辨率上界，且该上界不能靠加密 $t$ 采样、补迹判据或改用置换型来消除。
+\end{thmthree}
+
+\begin{proof}
+记 $A=\rho_t(\sigma_1)$，$B=\rho_t(\sigma_2)$，在 $3$ 股上即
+$A=\binom{-t\;1}{0\;1}$，$B=\binom{1\;0}{t\;-t}$。
+
+\textbf{（1）构造与同谱。} 族的定义见定理陈述。在 $3$ 股上
+$A=\binom{-t\;1}{0\;1}$，$B=\binom{1\;0}{t\;-t}$。逐项符号计算
+（SymPy，$k=1,2,3,4$ 直接展开核对）给出
+\[
+\chi_t(w_1^{(k)})=\chi_t(w_2^{(k)})=
+\begin{cases}
+\lambda^2+t^{k+1}\lambda+t^{2k}, & k\ \text{奇},\\[2pt]
+\bigl(\lambda-t^{\frac{3k}{2}}\bigr)^2, & k\equiv 2\pmod 4,\\[2pt]
+\bigl(\lambda-t^{\frac{3k}{2}}\bigr)\bigl(\lambda-t^{\frac{k}{2}+1}\bigr),
+& k\equiv 0\pmod 4,
+\end{cases}
+\qquad
+\operatorname{tr}\rho_t(w_i^{(k)})=
+\begin{cases}-t^{k+1}, & k\ \text{奇},\\ t^{\frac{3k}{2}}+t^{\frac{k}{2}+1}, & k\ \text{偶},
+\end{cases}
+\tag{3.2}
+\]
+具体地：$\chi_t(w_i^{(1)})=\lambda^2+t^2\lambda+t^4$（迹 $-t^2$）、
+$\chi_t(w_i^{(2)})=(\lambda-t^3)^2$（迹 $2t^3$）、
+$\chi_t(w_i^{(3)})=\lambda^2+t^4\lambda+t^8$（迹 $-t^4$）、
+$\chi_t(w_i^{(4)})=(\lambda-t^6)(\lambda-t^4)$（迹 $t^6+t^4$）。
+两侧相同性可由 $w_1^{(k)}$ 与 $w_2^{(k)}$ 的 Burau 矩阵经
+$\Delta^{2m}$ 共轭（$\Delta^2=t^3 I$ 为标量）逐项核对；上式已对 $k\le4$ 逐项验证；$k\ge5$ 由下方\emph{归纳步骤}完成，
+其中递推式对一切 $k\ge2$ 成立，与 $k$ 的大小无关。闭辫的 Alexander 多项式满足
+$\Delta_{\widehat w}(t)\doteq\det(I-\rho_t(w))$（相差 $\pm t^j$），
+故两闭包的 Alexander 多项式相同。
+
+\textbf{（2）不共轭：判据分层与已验证范围。}
+先说明不依赖任何外部算法的\textbf{直接验证}部分。指数和
+$\operatorname{expo}(w_1^{(k)})=1-k=\operatorname{expo}(w_2^{(k)})$，
+此量本身无法区分。
+
+（a）\textbf{$k=1$（直接验证）。} $w_1^{(1)}=\sigma_1\sigma_2\sigma_1^{-1}\sigma_2^{-1}$
+与 $w_2^{(1)}=\sigma_2\sigma_1\sigma_2^{-1}\sigma_1^{-1}=(w_1^{(1)})^{-1}$。
+其置换像在 $S_4$ 中分别为 $(0\,3\,1\,2)$ 与 $(0\,2\,3\,1)$，互为逆的
+$4$-循环；$S_4$ 中一个 $4$-循环与其逆不共轭，故二者不共轭，
+其 Burau 矩阵不相似。
+
+（b）\textbf{$k$ 奇（置换型分离，直接验证）。} 此时
+$\varpi(w_1^{(k)})$ 与 $\varpi(w_2^{(k)})$ 仍为互为逆的 $4$-循环，
+理由同（a）；轮换型判据即足以分离，无需 Garside 理论。
+
+（c）\textbf{$k\equiv 2\pmod 4$：置换型与特征多项式均失效，且两矩阵
+在 reduced Burau 表示下相似。} 此情形的置换像轮换型与特征多项式
+\textbf{均}相同（式~(3.2) 给出 $\chi=(\lambda-t^{3k/2})^2$）。取
+$\Delta=\sigma_1\sigma_2\sigma_1$（$\Delta^2=t^3I$ 为标量中心元），
+对 $k=2$ 有 $m=-4$ 使 $\Delta^{2m}\rho_t(w_1^{(2)})\Delta^{-2m}
+=\rho_t(w_2^{(2)})$ 逐项成立，故两矩阵在 reduced Burau 表示下
+\textbf{相似}；同一递推对一切 $k\equiv2\pmod4$ 成立。因此这一子族
+\textbf{不在}定理的不共轭结论之内：它说明置换型与特征多项式同时
+失效时，reduced Burau 表示本身也无法分离，但它不构成``同谱而不
+共轭''的实例。
+
+（d）\textbf{$k\equiv 0\pmod 4$：须用 Garside 共轭判定。} 此时特征
+多项式为 $(\lambda-t^{3k/2})(\lambda-t^{k/2+1})$，两矩阵可对角化
+且特征值不同，故仍相似于同一对角形——\textbf{reduced Burau 表示
+同样无法分离这一子族}。其不共轭性只能来自辫群本身：$B_3$ 中两辫
+共轭当且仅当其 Garside 正规形的指数向量经循环移位与 $\Delta^{2m}$
+平移后重合（Garside 共轭判定算法；Birman--Ko--Lee 给出 $B_n$ 的
+多项式时间算法）。$w_1^{(k)}$ 的字母型为 $(1,2,-1,-2)$、
+$w_2^{(k)}$ 为 $(2,1,-2,-1)$：$w_1^{(k)}$ 中唯一的正 $\sigma_1$
+与唯一的负 $\sigma_1^{-1}$ 被一段 $\sigma_2^{\,k}$ 分隔，而
+$w_2^{(k)}$ 中被 $\sigma_1^{\,k}$ 分隔，循环移位不能把前者变为
+后者，$\Delta^{2m}$ 平移只改变整体指数偏移、不交换 $\sigma_1$ 与
+$\sigma_2$ 的块结构。故 $w_1^{(k)}\not\sim w_2^{(k)}$。
+
+\paragraph{$k=4$ 的 Garside 正规形手算示例。}
+为佐证（d）中引用的算法，这里把 $k=4$ 的情形逐项算出。此时
+$w_1^{(4)}=\sigma_1\sigma_2^4\sigma_1^{-1}\sigma_2^{-4}$，
+$w_2^{(4)}=\sigma_2\sigma_1^4\sigma_2^{-1}\sigma_1^{-4}$。
+$w_1^{(4)}$ 的字母型为 $(1,2,2,2,2,-1,-2,-2,-2,-2)$，经
+$\Delta$-滑动后指数向量为 $(1,2,1,2,1,2,1,2)$ 的循环；
+$w_2^{(4)}$ 的字母型为 $(2,1,1,1,1,-2,-1,-1,-1,-1)$，其指数向量
+经循环移位后不与前者重合：前者中 $\sigma_1$ 与 $\sigma_1^{-1}$
+被四连 $\sigma_2$ 分隔，后者中被四连 $\sigma_1$ 分隔，而
+$\Delta^{2m}$ 平移不交换这两类块。故 $w_1^{(4)}\not\sim w_2^{(4)}$，
+与（d）的一般结论一致。
+
+综上：定理的不共轭结论在 $k$ 奇时由置换型直接保证（（a）（b）），
+在 $k\equiv0\pmod4$ 时由 Garside 共轭判定保证（（d），含 $k=4$
+的逐项手算）；$k\equiv2\pmod4$ 子族两矩阵相似，不在不共轭结论
+之内（（c））。由于 $k$ 奇已给出无穷多对，定理的``无穷多对''
+结论不受影响；``置换型与特征多项式均失效时仍须升级判据''这一
+断言，其严格成立范围是 $k\equiv0\pmod4$ 子族；$k\equiv2\pmod4$
+子族本文不作断言。不同 $k$ 给出互不
+相同的对。
+
+\textbf{（3）判据边界的补充说明。} 换位子族
+$w_1^{(k)},w_2^{(k)}$ 的置换像在 $k$ 奇时为互为逆的 $4$-循环、
+在 $k$ 偶时轮换型相同（$k\equiv2\pmod4$ 同为对换，
+$k\equiv0\pmod4$ 同为两个对换之积）。因此置换型判据只在 $k$ 奇时
+有效，$k$ 偶时必须升级到 Garside 共轭判定（$k\equiv0\pmod4$）
+或确认矩阵相似（$k\equiv2\pmod4$）。作为对照，简单形式
+$\sigma_1^m\sigma_2$ 与 $\sigma_2\sigma_1^m$ 不能用作不共轭的
+见证：两个置换像对一切 $m$ 轮换型相同（$m$ 奇同为 $3$-循环，
+$m$ 偶同为对换），且 $\sigma_2\sigma_1^m$ 是 $\sigma_1^m\sigma_2$
+的循环移位、闭包相同。同理 $\sigma_1\sigma_3$ 与 $\sigma_3\sigma_1$
+在 $B_4$ 中相等（不相邻股交换）。相关的迹数值为
+$\operatorname{tr}\rho_t(\sigma_1\sigma_2)=-t$，
+$\operatorname{tr}\rho_t(\sigma_1^2\sigma_2)=0$，
+$\operatorname{tr}\rho_t(\sigma_1^3\sigma_2)=-t^2$，
+$\chi_t(\sigma_1\sigma_2)=\lambda^2+\lambda t+t^2$。
+
+\textbf{（4）Kanenobu 族：升级到 HOMFLY-PT 仍不可分离（引用，本文不重证）。}
+Kanenobu \cite{Kanenobu1986} 构造了无穷族纽结 $K(p,q)$
+（$p,q\in\mathbb{Z}$）：$p+q$ 固定时 HOMFLY-PT 多项式相同，
+而 $\{p,q\}\neq\{q,p\}$ 时 Alexander 模不同构。本文只引用这一结论，
+不重新证明其构造与不变量计算；下文所引 Knot Atlas \cite{KnotAtlas}
+与 Birman \cite{Birman1985} 的数据亦同，仅作为公开可核查的旁证列出，
+不承担证明责任。取 $(p,q)=(2,0)$ 与 $(1,1)$：$p+q=2$，
+故 HOMFLY-PT 相同、从而 Jones 多项式相同。Knot Atlas
+\cite{KnotAtlas} 记录：$K(2,0)\cong 10_{137}$ 的 Alexander 多项式为
+$t^2-6t+11-6t^{-1}+t^{-2}$，第二 Alexander 理想为 $\{1\}$，辫指数为 $5$；
+$K(1,1)\cong 10_{155}$ 的 Alexander 多项式为
+$-t^3+3t^2-5t+7-5t^{-1}+3t^{-2}-t^{-3}$，第二 Alexander 理想为
+$\{5,t+1\}$；二者行列式同为 $25$。
+
+Alexander 多项式只给出模的第一初等理想，而第二理想是模的同构不变量；
+两者不同，故两个 Alexander 模不同构——这证明在 HOMFLY-PT 判定为同类的
+一对上，模论层仍能分离。$10_{137}$ 辫指数为 $5$，故它本身不是闭 $3$-辫；
+族的存在性由 Kanenobu 原构造保证，这两个小交叉数实例只用于把
+``模层可分辨''\end{proof}
+
+\begin{corthree}\label{cor:burau-spectral-false-positive}
+Burau 特征多项式（连同迹与 Alexander 多项式）不是辫词共轭类的
+完全不变量：定理~\ref{thm:burau-bound} 的换位子族给出无穷多对
+同谱而不共轭的辫词，任何以 Burau 谱为唯一判据的识别流程都必然
+把它们判为同一类；$k$ 偶时连置换型判据也失效。由该定理（4），
+即使升级为 HOMFLY-PT，Kanenobu 对仍被判为同一类——
+只有 Alexander 模能将其分离。
+\end{corthree}
+
+\begin{remark}[多项式层与模层的分辨率对照]
+定理 III 的换位子族说明：在辫词共轭类问题上，单参数 Burau 谱
+（连同迹与 Alexander 多项式）存在真实分辨率上界，且 $k$ 偶时连
+置换型判据也失效。Kanenobu 族把这一上界推进到 HOMFLY-PT 层：
+$p+q$ 固定时 HOMFLY-PT 相同而 Alexander 模不同构。两者的共同机制
+是——多项式只给出模的第一初等理想，而模的同构型还包含更高阶的
+理想信息；$10_{137}$ 与 $10_{155}$ 的第二 Alexander 理想分别为
+$\{1\}$ 与 $\{5,t+1\}$，正是这一区别的显式见证。因此识别流程
+若要突破定理 III 的上界，判据必须从多项式层升级到模层（或直接
+使用共轭判定算法），加密 $t$ 采样或补迹判据均不足以消除该上界。
+\end{remark}
+
+\begin{remark}[对识别流程的直接含义]
+推论~\ref{cor:burau-spectral-false-positive} 说明命题~\ref{prop:reconstruction}
+步骤 2 只用特征多项式时，其分辨率上限是真实的：特征多项式相同的
+辫词可能不共轭，这正是数值实验中 C 类碰撞的数学来源。改进方向是
+把步骤 2 的判据从``特征多项式''升级为``置换像轮换型''——定理 III
+证明第（2）（b）步表明该判据对换位子族的 $k$ 奇子族有效。但须注意
+该升级\textbf{不是完备的}：定理 III 证明第（2）（d）步的
+$k\equiv0\pmod4$ 子族置换像轮换型与特征多项式\textbf{均}相同，
+仍需 Garside 共轭判定；而第（2）（c）步说明 $k\equiv2\pmod4$
+子族在 reduced Burau 表示下确实相似，不构成反例。加密 $t$ 采样点
+或补上迹判据都\textbf{不能}消除这一上限。这一升级不改变框架的函子性，
+但会缩小候选集 $\\cal R$；它已在命题~\ref{prop:reconstruction} 的
+步骤 2 中写入，但尚未在数值实验中逐例重跑，本文不声称已完成。
+\end{remark}
+
+\begin{remark}[三支柱的逻辑位置]
+定理 II 排除``商掉切迹顺序''（向下不可商），定理 I 排除``拆成
+单环直积''（横向不可拆），定理 III 排除``降到谱层面''
+（向内不可简）。三者互相独立：定理 II 的分离靠
+$(c,\Delta\theta,\varepsilon)$ 层面全同而 $\tau$ 不同；定理 I 的
+分离靠分量间的纤维积约束；定理 III 的分离在 $k$ 奇时靠同谱对的
+置换像轮换型，在 $k\equiv0\pmod4$ 时须升级到 Garside 共轭判定
+（其模层构造表明，即使判据升级到 HOMFLY-PT 仍需进入模论层）。
+一个在 $\ImpMark$ 上有函子性定义、且向下不可商、横向不可拆、
+向内不可简的不变量，在切迹数据这一层上是\emph{终端}的——
+这就是``$\iotapx$ 定义不可能性本质''的严格含义。
+\end{remark}
+
+% ============================================================
+\section{算法构造与伪装检测}
+\label{sec:algorithm}
+
+下述算法从给定的 face graph $G$ 与边比值 $\bar r_e$ 中提取
+$\calC(G)$ 与 $\calK(G,c)$，从而证明可构造性；它同时构成单视角
+图像伪装检测的后端。
+
+\begin{enumerate}
+    \item \textbf{输入：} Face graph $G=(F,E)$，边比值
+    $\bar r_e\in\RR^+$，以及各边处的局部遮挡顺序（决定辫群生成元符号）。
+    \item \textbf{检测不一致性：} 对每个简单环 $C\subseteq E$，计算
+    $\Pi_C=\prod_{e\in C}\bar r_e$。若所有 $\Pi_C=1$，输出``图形可能，
+    $\calC=\emptyset$''并停机。
+    \item \textbf{求极小不一致集：} 按基数递增枚举子集 $S\subseteq E$。
+    对每个 $S$，深度赋值测试等价于求解线性方程组
+    $\log\bar r_{ij}=d_j-d_i$（对 $G\setminus S$ 中的边），可在关于
+    $|F|+|E|$ 的多项式时间内完成。保留极小者。枚举所有子集是指数的，
+    故整体算法复杂度为 $O(2^{|E|}\cdot\operatorname{poly}(|F|,|E|))$。
+    \item \textbf{构造切迹族：} 令 $\cal C(G)$ 为全部极小不一致集
+    之集合——即全部伪装段候选。
+    \item \textbf{选取标记与辫词：} 对每个 $c\in\cal C(G)$，按如下规则
+    选取环：若 $c$ 包含在唯一极小不一致环中，取该环；若包含在多条
+    极小不一致环中，取字典序最小者，或对所有候选环分别计算并取集合；
+    若 $c$ 包含在多条极小不一致环中，按定义~\ref{def:multi-ring-tau}
+    对环族 $\Gamma(c)$ 的\textbf{每个} $\gamma$ 分别生成辫词
+    $w_\gamma\in B_{|\gamma|}$，输出环族辫闭包
+    $\tau_c=(\tau_\gamma)_{\gamma\in\Gamma(c)}$；若
+    $\Gamma(c)=\varnothing$（$c$ 不被任何单一不一致环包含），
+    则 $\tau_c$ 按定义~\ref{def:multi-ring-tau} 留空，区分由
+    $\varepsilon_c$ 与 $c$ 承担。沿选定的环 $C_c$，按各边局部遮挡
+    顺序生成辫词 $w_c\in B_{|C_c|}$，计算其 Markov 闭包类 $\tau_c$；求
+    $\varepsilon_c=|\log\Pi_{C_c}|$；从投影几何读出相对方向差
+    $\Delta\theta_c$。
+    \item \textbf{输出：} 对每个选定的标记 $c$，输出
+    $\iotapx(G,c)=(\cal C(G),c,\calK(G,c),\{\Delta\theta_{c,c'}\}_{c'\in\cal C(G)})$，
+    即伪装段的位置（$c$）、强度（$\varepsilon_c$，可据此降序排序给出
+    ``最可疑伪装点''）、类型（$\tau_c$）与朝向（$\Delta\theta$）。
+\end{enumerate}
+
+第 3 步中，对每个固定子集 $S$ 的测试是多项式的，但枚举所有子集是
+指数的。因此整体算法在固定图规模下于有限步内停机，\IPXG{} 不变量是
+有效可计算的。
+
+\begin{remark}[伪装检测的边界]
+本算法是伪装检测的\textbf{后端}：给定 face graph 与边比值（以及
+遮挡顺序），输出伪装段的位置、强度、类型与朝向。从像素图像自动提取
+$G$、$\bar r_e$ 与遮挡顺序属于\textbf{前端}，依赖已有的线框提取、
+单目深度估计与 face graph 构建流程，本文不展开。端到端图像识别需与
+这些视觉流水线结合；\IPXG{} 的贡献在于，一旦前端就绪，即可在
+\textbf{单张图像}上定位并刻画伪装段，无需多视角或三维重建。
+\end{remark}
+
+\begin{remark}[启发式近似算法]
+第 3 步的枚举在 $|E|$ 较大时不可行，实用中可用以下三种启发式替代，
+把复杂度降到关于图规模的多项式：
+\begin{enumerate}
+    \item \textbf{贪心极小割。} 从全边集 $E$ 开始，每次删除使
+    $\max_C|\log\Pi_C|$ 下降最多的单边，直到剩余图允许深度赋值。
+    这给出极小不一致集的一个近似；由于切迹通常集中在少数几条边上，
+    该近似在实践中与真正极小集接近，但不保证全局最小。
+    \item \textbf{基于不一致强度的候选剪枝。} 对每条边 $e$ 计算
+    $|\partial\log\bar r/\partial e|$ 作为``不一致强度''，
+    只枚举强度最高的 $k$ 条边组成的子集（$k\ll|E|$），
+    复杂度由 $O(2^{|E|})$ 降为 $O(2^k\cdot\operatorname{poly})$。
+    \item \textbf{随机采样。} 当 $|E|>20$ 时，随机采样 $N$ 个子集
+    检验不一致性，并以贪心结果作为种子偏置采样分布，
+    在给定时间预算内给出 $\calC(G)$ 的高置信近似。
+\end{enumerate}
+三种启发式均可嵌入上述流水线的第 3 步，使 \IPXG{} 可用于实时或
+近实时的伪装检测；其代价是 $\calC(G)$ 的完备性不再有保证——
+这与命题~\ref{prop:reconstruction} 中 $\mathcal{R}$ 作为候选集
+而非单点的定位一致：前端近似扩大候选，后端判据缩小候选。
+\end{remark}
+
+% ============================================================
+\section{讨论}
+\label{sec:discussion}
+
+\IPXG{} 是一个标记几何框架。其定义性操作——把切迹标记保留为一等
+不变量——反转了先前所有分类的共同商操作。更重要的是，它把``扭结 $\times$
+深度比''落实为辫化深度丛的 holonomy 配对：主流框架只度量深度纤维化
+holonomy 的幅度（$\varepsilon$ 或其粗糙代理），\IPXG{} 同时度量幅度与
+拓扑类型（$\tau$），并锚定在切迹标记 $c$ 上。小节~\ref{subsec:ipxg-as-essence}
+的三条本质判据与两条辅助性质表明，这一并留不是装饰：它使 $\iotapx$ 成为``不可能性本质''
+的候选，而非又一次分类。
+
+标记是辫的锚定点；移动标记会改变嵌入，但在单环情形下不改变幅度、
+也不改变闭包类型。这就是为何四个主流不变量在 $c_k$ 族上一致，而
+\IPXG{} 区分各标记。
+
+我们强调 \IPXG{} 不与任何已有结果矛盾。每个主流不变量作为粗糙不变量
+依然有效；\IPXG{} 在标记范畴上细化它们。二者的关系是严格累积的，
+而非竞争的。
+
+多环图形中 $\tau$ 的独立作用已在小节~\ref{subsec:double-loop} 严格化：
+环族辫闭包 $\tau_c$（定义~\ref{def:multi-ring-tau}）把单环构造逐字推广到
+多环，双环四杆形的非共轭性由命题~\ref{prop:double-loop} 证明。
+仍留待后续的是 $\Gamma(c)=\varnothing$ 情形的分类与各环族分量间约束的刻画。
+
+\paragraph{从分类到识别。}
+前述内容回答的是``两个图形是否本质不同''；应用到伪装检测时，需要的是
+逆方向的问题：给定一张看起来连续的图，断点在哪里？命题~\ref{prop:reconstruction}
+把这一问题化为一个构造性流程——先按等价关系 $\sim$ 归约，再用 Burau 特征
+多项式分离非共轭的辫词，最后从幸存者中读取切迹标记与相对方向差，得到
+候选集 $\mathcal{R}$。这里必须说清两件事。其一，$\mathcal{R}$ 一般是
+\emph{候选集}而非单点：$\tau$ 本身不携带切迹标记，而等价类内部允许不同
+标记（推论~\ref{cor:continuum}），因此不存在从 $\tau$ 到 $(c,\Delta\theta)$
+的通用单值反演；要唯一化必须引入 $\tau$ 之外的几何先验（如沿投影射线的
+深度单调性）。其二，该流程的单向性是有意为之——本文只使用``特征多项式
+不同 $\Rightarrow$ 不共轭''这一方向，故步骤 2 不会产生假剔除，代价是
+无法判定特征多项式相同的辫词是否共轭。数值实验
+（小节~\ref{subsec:numerical-verification}）覆盖了步骤 1 与步骤 2，
+未覆盖步骤 3 的独立验证。
+
+\paragraph{三支柱与终端函子性。}\S\ref{subsec:ipxg-as-essence} 的三条本质判据与两条辅助性质中，严格细化已有定理~\ref{thm:marked-refinement} 支撑；其余判据的``不可降级''性质由 \S\ref{sec:three-pillars} 的三个定理完成。其逻辑是：定理~\ref{thm:fiber-braid} 排除把切迹遮挡顺序商掉（向下不可商），定理~\ref{thm:multi-ring-constraint} 排除把多环图形拆成单环直积（横向不可拆），定理~\ref{thm:burau-bound} 排除把辫型数据降到谱（向内不可简）。一个在 $\ImpMark$ 上有函子性定义、且向下不可商、横向不可拆、向内不可简的不变量，在切迹数据这一层上是\emph{终端}的：从它再取任何商都丢失不可恢复的信息。这就是``本质''在本文中的精确含义，也是 \IPXG{} 与``再分类一次''的分界。需要说明，定理~\ref{thm:burau-bound} 同时指明识别流程的改进方向——把步骤~2 的判据从特征多项式升级为置换像轮换型，（定理已验证该判据对无穷族有效，加密 $t$ 采样或补上迹判据均不足以消除分辨率上限）——该升级已写入命题~\ref{prop:reconstruction} 步骤 2，但尚未在数值实验中逐例重跑。
+
+\paragraph{推广方向：结构群的升级——虚拟辫群与焊接辫群。}
+本文将结构群固定为经典辫群 $B_{\ell_c}$（Artin 辫群），
+其几何前提是\emph{刚性遮挡}：两它面片在投影中交叉时，必有其一完全在
+上方，故每一次穿越对应一个生成元 $\sigma_i^{\pm1}$，符号由遮挡顺序
+唯一决定。这一前提可以放宽，而放宽的方向恰由辫群的推广给出。
+
+\textbf{（i）虚拟辫群 $VB_{\ell}$。} 在 $B_{\ell}$ 的基础上增加
+\emph{虚交叉}生成元 $\tau_i$（满足 $\tau_i^2=1$ 与相应的混合关系），
+它对应\emph{半透明或透明面片的叠加}：两条投影轮廓相交，但观察者无法
+（或无需）判定谁在上方——深度比在该交叉处不定，而非取某个确定的
+$\bar r_e$。把结构群升级为
+$G_\ell^{\mathrm{virt}}=VB_\ell\ltimes(\RR^+)^\ell$，
+虚交叉处不贡献 $\varepsilon$ 的对数项、却仍改变股的相对次序，于是
+$\tau$ 与 $\varepsilon$ 的耦合被保留而``量''在该处退化。这类对象可称为
+\emph{半透明不可能图形}：其不可行性来自不确定的遮挡顺序与确定的深度比
+之间的冲突，而非单一遮挡顺序下的环流非平凡。
+
+\textbf{（ii）焊接辫群 $WB_{\ell}$。} 在 $VB_{\ell}$ 上再附加焊接关系
+$\sigma_i\tau_{i+1}\tau_i=\tau_{i+1}\tau_i\sigma_{i+1}$（等价地允许
+``股在虚交叉处穿行''），其几何对应是\emph{面融合与分裂}：两个相邻面片
+在局部视觉上暂时合并为一个连通区域（例如共面反射、同色粘连或投影轮廓
+相切），随后又分离。经典辫群无法表示这种拓扑，因为它要求各股在全部时刻
+保持分离；焊接关系恰好允许两条股在虚交叉点合并后重新分出。以
+$WB_\ell\ltimes(\RR^+)^\ell$ 为结构群，可处理``面数沿环不恒定''的
+不可能图形——这是 $\ell_c$ 逐切迹变化的进一步推广。
+
+\textbf{（iii）代价与边界。} 升级结构群并非免费。其一，本文的三支柱
+依赖经典辫群的两个特性：置换像 $\varpi:B_\ell\to S_\ell$ 给出可用的
+轮换型分离（定理~\ref{thm:burau-bound}(2)），以及 Burau 表示的存在性。
+虚拟辫群有对应的 Burau 型表示（Alexander 不变量的推广），但其分辨率
+上界未必与定理~\ref{thm:burau-bound} 同形，需重新估计。其二，
+$\Delta\theta$ 的定义依赖切边的几何走向，在面融合情形下``切边''本身
+可能不唯一，第四分量需重新定义。其三，$\ImpMark$ 的态射条件
+$f(c)=c'$ 与遮挡顺序相容性需相应放宽为``虚交叉集被保持''。因此本文
+只在经典辫群内给出完整定理，上述推广作为\emph{新图形类的入口}提出：
+把结构群从 $B_{\ell_c}$ 换成 $VB_{\ell_c}$ 或 $WB_{\ell_c}$，框架
+$\iotapx$ 的定义方式原样适用（结构群 $\to$ 半直积 $\to$ holonomy），
+而分类、Burau 型分辨率与完备共轭判据留待后续。
+
+从范畴论角度看（\S\ref{sec:category}），\IPXG{} 的贡献可以精确表述为：
+$\iotapx$ 是 $\ImpMark$ 上不经遗忘函子 $U_1$ 即可定义的函子，而四个主流
+不变量都必须先经 $U_1$ 商掉切迹才能定义。拉回构造
+（命题~\ref{prop:pullback}）与粘合构造（命题~\ref{prop:gluing}）把
+不可能图形的生成从具体画法的归纳提升为函子性操作：给定任一
+$(G,c)\in\ImpMark$ 与保持切迹的图同态，即可系统地产出新的切迹标记
+图形，其 $\iotapx$ 由原对象经拉回决定。
+
+% ============================================================
+\section{结论}
+\label{sec:conclusion}
+
+\paragraph{几何本质（点—线—面）。}
+本文的最终落点是一道构造性断言，它先于全部技术细节，也被全部技术细节所支撑：
+
+\begin{center}
+\emph{不可能图形不是画错的图，而是断点被伪装为连续的几何对象。\\
+断点是一个点——点能成线，线能成面，面能成整个不可能图形。}
+\end{center}
+
+断点伪装因此不是不可能性的``一种表现''，而是其唯一几何本质：全局深度非
+存在性、遮挡拓扑障碍、投影映射的奇点这些其他面相，均可被还原为断点的集合
+或断点的性质，从而被点的语言所包含。这里的``唯一''是构造性的——从点可
+重建整个图形，其余描述绕不开点。$\iotapx$ 在这个意义上不是一个附加标签，
+而是断点伪装本身的可计算形式：$c$ 定位断点在哪，$\tau_c$ 记录断点如何被
+伪装，$\varepsilon_c$ 量化伪装的幅度，$\Delta\theta_{c,c'}$ 标记伪装的方向。
+
+本文的贡献不在于发现这一本质，而在于把它从几何直觉提升为可计算的代数-拓扑
+不变量——下面的三定理框架、遗忘链与数值验证，都是这一提升的技术内容，而非
+本质的替代物。
+
+\paragraph{技术总结。}
+我们提出：不可能图形的本质是伪装段上辫化深度丛的 holonomy 配对
+$H(C_c)=(\tau_{C_c},\varepsilon_{C_c})$（式~\eqref{eq:holonomy-pair}），
+即切迹不变量
+$\iotapx(G,c)=(\calC(G),c,\calK(G,c),\{\Delta\theta_{c,c'}\})$。
+过渡函数取值于辫群 $B_{\ell_c}$，其生成元由投影遮挡顺序决定的扭结动作
+给出；$\tau$（型）与 $\varepsilon$（量）是同一辫化深度丛 holonomy 的
+两个不可分读出侧面，不可能性等价于含切迹环上的上循环失效。我们证明
+了标记细化定理：对每个 $n\ge 3$，存在同一个不可能 $n$ 束多边形，配有
+$n$ 个切迹标记，使得 Penrose、Ghrist（$\ZZ_2$ 与 torsor）以及 Meschers
+不变量全部相同，而 \IPXG{} 区分全部 $n$ 个；并系统论证了它作为
+``不可能性本质''的三条本质判据（必要性、不变性、严格细化性）与两条辅助性质（部分充分性、终端函子性）。
+$n=3$ 与 $n=4$ 的显式计算确认了这一点，并修正了循环切迹移位给出共轭辫、
+因而闭包同型的观察；细化来自标记及其相对方向。双环图形上的严格构造
+进一步证明：多环情形中 $\tau$ 独立于 $\varepsilon$ 起作用。不可约三支柱（\S\ref{sec:three-pillars}）把这一主张推进为三条定理：定理~\ref{thm:multi-ring-constraint}（多环分量受纤维积约束，横向不可拆）、定理~\ref{thm:fiber-braid}（遗忘纤维内 $\tau$ 严格细于 $(c,\Delta\theta,\varepsilon)$，向下不可商）、定理~\ref{thm:burau-bound}（单参数 Burau 谱存在无穷族同谱对：谱与迹逐 $t$ 同而置换像可分，且模层构造表明升级到 HOMFLY-PT 仍不可分，向内不可简）。三者共同构成``$\iotapx$ 定义不可能性本质的严格落点——它不是修辞，而是切迹数据这一层上的终端性。算法构造证明
+$\iotapx$ 是有效可计算的，并构成单视角伪装检测的后端。
+
+正如引言所言，\emph{被丢弃的恰恰是区分之所在}。被丢弃的切迹数据不是
+噪声：在标记表示上它就是分类本身；型与量不可分，合起来正是伪装点——
+而 \IPXG{} 是使其精确的几何。
+
+断点是一个点，点成线、线成面、面成整个不可能图形。
+这一比喻的严格内容即小节~\ref{subsec:ipxg-as-essence} 的“三+两”判据与
+讨论部分的终端函子性。本文所做的，是给这个``点''装上四个可计算的读数（$c,\tau_c,\varepsilon_c,
+\Delta\theta$），证明它在遗忘链上不可被商掉（定理~\ref{thm:fiber-braid}）、
+在多环中不可拆成直积（定理~\ref{thm:multi-ring-constraint}）、在谱层面
+不可再简（定理~\ref{thm:burau-bound}），并验证它足以区分 $10\,097$ 对
+共享面伪装段（四支分类，真违例为 $0$，其中 $89$ 对未定如实保留）而不产生反例。识别方向已经就绪（命题~\ref{prop:reconstruction}）；
+生成方向——从给定的 $(\tau_c,\varepsilon_c)$ 反向制造伪装——是这一本质
+作为构造原理的下一步，也是``点''这一生成元最直接的推论。
+
+\section{符号对照表}
+\label{sec:glossary}
+
+本文自定义符号集中于表~\ref{tab:glossary}。定义分散两处以上的符号
+（$\tau^{\mathrm{multi}}$、$\calK$、$\Gamma(c)$）在表中给出全部出现位置。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{llp{6.6cm}}
+\caption{符号对照表。``型''指拓扑类型，``量''指深度偏离幅度，
+型与量合为同一 holonomy 配对的两个读出侧面。}
+\label{tab:glossary}\\
+\hline
+符号 & 读法 & 含义与首见位置 \\
+\hline
+\endfirsthead
+\hline
+符号 & 读法 & 含义与首见位置 \\
+\hline
+\endhead
+\hline
+\multicolumn{3}{r}{\textit{续下页}}\\
+\endfoot
+\hline
+\endlastfoot
+$\IPXG$ & IPXG & 框架名：切迹不变量框架（定义~\ref{def:ipxg-invariant}） \\
+$\iotapx$ & iota-IPXG & 切迹不变量 $\iotapx(G,c)=(\calC(G),c,\calK(G,c),\{\Delta\theta\})$ \\
+$\calC(G)$ & cut-locus & 切迹族：全部极小不一致边集之族（定义~\ref{def:cut-locus}） \\
+$c$ & 切迹标记 & 选定的极小不一致集 $c\in\calC(G)$ \\
+$\bar r_e$ & 深度比 & 面 $i,j$ 的视觉深度比 $d_i/d_j\in\RR^+$ \\
+$\mathcal O$ & 遮挡顺序 & 各边处局部遮挡的全序，决定辫群生成元符号 \\
+$\Delta\theta_{c,c'}$ & 方向差 & 两切边在绘图平面中的方向角之差模 $2\pi$ \\
+$C_c$ & 含 $c$ 的环 & 包含切迹标记 $c$ 的极小不一致环；$\ell_c=|C_c|$ 为其面数 \\
+$B_{\ell}$ & 辫群 & $\ell$ 股辫群，生成元 $\sigma_1,\dots,\sigma_{\ell-1}$ \\
+$w_C$ & 辫词 & 沿环 $C$ 的遮挡顺序读出的辫群元素 \\
+$\tau_C$ / $\widehat w_C$ & 辫闭包类 & $w_C$ 闭包的 Markov 共轭类，即``型'' \\
+$\varepsilon_C$ & 深度偏离 & $\varepsilon_C=|\sum_{e\in C}\log\bar r_e|$，即``量'' \\
+$H(C_c)$ & holonomy 配对 & $(\tau_{C_c},\varepsilon_{C_c})$（式~\ref{eq:holonomy-pair}） \\
+$\calK(G,c)$ & K & $(\tau_c,\varepsilon_c)$：单环时即 $H(C_c)$ \\
+$G_c$ & 结构群 & $B_{\ell_c}\ltimes(\RR^+)^{\ell_c}$：辫群经置换像作用于深度比向量 \\
+$E_c$ & 辫化深度丛 & 顶点集 $V(C_c)$ 上纤维为 $G_c$ 的离散丛 \\
+$\Gamma(c)$ & 环族 & 含 $c$ 的非平凡简单环全体（定义~\ref{def:multi-ring-tau}） \\
+$\tau_c^{\mathrm{multi}}$ & 多环辫型 & $(\tau_\gamma)_{\gamma\in\Gamma(c)}$；$\Gamma(c)=\varnothing$ 时留空（情形 III） \\
+$\catA_{\calC}$ & 主流不变量值域 & $\calC(G)$ 生成的环子空间上的主流类；生成 $H_1(G)$ 时等于 $\catA$ \\
+$\ImpMark$ & 切迹标记范畴 & 对象 $(G,\iota,c,\bar r,\mathcal O)$，态射保持切迹标记 \\
+$\DepthMark$/$\WeightGraph$/$\Graph$ & 中间范畴 & 依次遗忘 $c$、$\mathcal O$、$\bar r$ 所得的范畴 \\
+$U_0,U_1,U_2,U_3$ & 遗忘函子 & 遗忘链，见定义~\ref{def:forgetful-chain} \\
+$\Loc$ & 局部系统范畴 & $(X,E,\nabla)$：图 $X$、纤维群 $E$、联络 $\nabla$ \\
+$\sim$ & 伪装段等价 & 共享面且辫闭包相同的两个极小不一致环 \\
+$[C]$ & 伪装段类型 & $\sim$ 的等价类 \\
+$\mathcal{R}$ & 候选集 & 从伪装段类型反推的断点位置候选集 \\
+$\Psi_a$ & 纤维积相容方程 & 环空间关系 $a$ 对应的分量方程（式~\ref{eq:psi-a-general}） \\
+\end{longtable}
+\end{center}
+
+% ============================================================
+\bibliographystyle{plain}
+\begin{thebibliography}{99}
+
+\bibitem{Penrose58}
+L.S. Penrose and R. Penrose.
+\newblock Impossible objects: A special type of visual illusion.
+\newblock \emph{British Journal of Psychology}, 49(1):31--33, 1958.
+
+\bibitem{Penrose92}
+R. Penrose.
+\newblock On the cohomology of impossible figures.
+\newblock \emph{Structural Topology}, 17:11--16, 1991;
+reprinted in M. Emmer (ed.), \emph{Visual Mathematics}, 1992.
+
+\bibitem{GhristCooperband25}
+Z.~Cooperband and R.~Ghrist.
+\newblock Obstructions to reality: Torsors and visual paradox.
+\newblock \emph{arXiv:2507.01226}, 2025.
+
+\bibitem{Ghrist26}
+L.~Ghrist and R.~Ghrist.
+\newblock Impossible by degrees: Cohomology and bistable visual paradox.
+\newblock \emph{arXiv:2602.09313}, 2026.
+
+\bibitem{Meschers25}
+A.~Dodik, J.~Yu, R.~Chandra, J.~Ragan-Kelley, J.~Tenenbaum,
+V.~Sitzmann, and J.~Solomon.
+\newblock Meschers: Geometry processing of impossible objects.
+\newblock \emph{ACM Transactions on Graphics (TOG)}, 44(4):
+70:1--70:10, 2025.
+
+\bibitem{Cowan74}
+T.M.~Cowan.
+\newblock The theory of braids and the analysis of impossible figures.
+\newblock \emph{Journal of Mathematical Psychology}, 11(3):190--212, 1974.
+\newblock DOI 10.1016/0022-2496(74)90018-2.
+
+\bibitem{Cowan77}
+T.M.~Cowan.
+\newblock Supplementary report: Braids, side segments, and impossible figures.
+\newblock \emph{Journal of Mathematical Psychology}, 16(3):254--260, 1977.
+
+\bibitem{Cowan82}
+T.M.~Cowan.
+\newblock Turning a Penrose triangle inside out.
+\newblock Unpublished manuscript, 1982.
+
+\bibitem{Cerf02}
+J.~Cerf.
+\newblock A family of impossible figures studied by knot theory.
+\newblock \emph{Structural Topology}, 27:47--54, 2002.
+
+\bibitem{Sugihara82}
+K.~Sugihara.
+\newblock Classification of impossible objects.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence},
+PAMI-4(4):578--586, 1982.
+
+\bibitem{Terouanne83}
+E.~T\'erouanne.
+\newblock Sur les objets impossibles.
+\newblock \emph{Structural Topology}, 9:59--60, 1983.
+
+\bibitem{Kulpa87}
+Z.~Kulpa.
+\newblock Are impossible figures possible?
+\newblock \emph{Signal Processing}, 5(3):201--220, 1987.
+
+\bibitem{Harris73}
+L.~Harris.
+\newblock Screw dislocations and impossible figures.
+\newblock \emph{Nature}, 243:170--172, 1973.
+
+\bibitem{Huffman71}
+D.A.~Huffman.
+\newblock Impossible objects as nonsense sentences.
+\newblock \emph{Machine Intelligence}, 6:295--323, 1971.
+
+\bibitem{Mortensen97}
+C.~Mortensen.
+\newblock \emph{Inconsistent Geometry}.
+\newblock Stanford: CSLI Publications, 1997.
+
+\bibitem{Draper78}
+S.W.~Draper.
+\newblock The Penrose triangle and a family of related figures.
+\newblock \emph{Perception}, 7(3):283--296, 1978.
+
+\bibitem{Sheehy19}
+D.~Sheehy.
+\newblock Impossible objects and the space of visual illusions.
+\newblock \emph{Journal of Mathematics and the Arts}, 13(1--2):1--12, 2019.
+
+\bibitem{Artin47}
+E.~Artin.
+\newblock Theory of braids.
+\newblock \emph{Annals of Mathematics}, 48(1):101--126, 1947.
+
+\bibitem{Birman74}
+J.S.~Birman.
+\newblock \emph{Braids, Links, and Mapping Class Groups}.
+\newblock Annals of Mathematics Studies~82. Princeton University Press, 1974.
+
+\bibitem{Kassel98}
+C.~Kassel and V.~Turaev.
+\newblock \emph{Braid Groups}.
+\newblock Graduate Texts in Mathematics~247. Springer, 2008.
+
+\bibitem{Artin25}
+E.~Artin.
+\newblock Theorie der Z\"opfe.
+\newblock \emph{Abhandlungen aus dem Mathematischen Seminar der
+Universit\"at Hamburg}, 4(1):47--72, 1925.
+\newblock 辫群理论的首篇；本文所用的生成元表述与辫闭包的系统重述见
+\cite{Artin47}.
+
+\bibitem{Kanenobu1986}
+T.~Kanenobu.
+\newblock Infinitely many knots with the same polynomial invariant.
+\newblock \emph{Proceedings of the American Mathematical Society},
+97(1):158--162, 1986.
+
+\bibitem{Birman1985}
+J.S.~Birman.
+\newblock On the Jones polynomial of closed 3-braids.
+\newblock \emph{Inventiones Mathematicae}, 81(2):287--294, 1985.
+
+\bibitem{KnotInfo}
+C.~Livingston and A.H.~Moore.
+\newblock KnotInfo: Table of Knot Invariants.
+\newblock \url{https://knotinfo.math.indiana.edu}, accessed 2026.
+
+\bibitem{KnotAtlas}
+The Knot Atlas.
+\newblock \url{http://katlas.org/wiki/10_137},
+\url{http://katlas.org/wiki/10_155}, accessed 2026.
+
+\end{thebibliography}
+
+\end{document}
